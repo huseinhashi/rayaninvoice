@@ -1,351 +1,2504 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rayaan — InvoiceStore (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Arial, sans-serif; }
-
-  .app-shell { display: flex; gap: 24px; padding: 16px 0; }
-
-  .form-panel {
-    width: 300px;
-    flex-shrink: 0;
-    background: var(--color-background-primary);
-    border: 0.5px solid var(--color-border-tertiary);
-    border-radius: var(--border-radius-lg);
-    padding: 16px;
-    height: fit-content;
+  :root {
+    --primary: #0F3D38;
+    --primary-dark: #0A2E2A;
+    --primary-soft: #E8F0EE;
+    --accent: #C9A227;
+    --red: #D6455D;
+    --green: #1B7A4E;
+    --page: #F8F5EF;
+    --card: #fff;
+    --text: #1F2A28;
+    --muted: #5C564E;
+    --border: #E5E2DA;
+    --radius: 16px;
   }
-
-  .form-panel h2 {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--color-text-primary);
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 0.5px solid var(--color-border-tertiary);
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-feature-settings: "tnum" 1;
   }
-
-  .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
-  .field input, .field select {
-    width: 100%; padding: 6px 8px; font-size: 13px;
-    border: 0.5px solid var(--color-border-secondary);
-    border-radius: var(--border-radius-md);
-    background: var(--color-background-primary);
-    color: var(--color-text-primary);
+  h1, h2, .display { font-family: Fraunces, Georgia, serif; }
+  .mono { font-variant-numeric: tabular-nums; }
+  button, select, input, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d4cfc4; border-radius: 4px; }
+  .fade { animation: f .16s ease-out; }
+  @keyframes f { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .chip {
+    font-size: 10px; padding: 2px 8px; border-radius: 99px;
+    font-weight: 600; letter-spacing: .02em; display: inline-block;
   }
-
-  .inv-no-row { display: flex; align-items: center; gap: 6px; }
-  .inv-prefix {
-    font-size: 13px; font-weight: 500; color: var(--color-text-secondary);
-    background: var(--color-background-secondary);
-    border: 0.5px solid var(--color-border-secondary);
-    border-radius: var(--border-radius-md);
-    padding: 6px 8px;
-    white-space: nowrap;
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100%; }
+  .side {
+    background: var(--primary);
+    color: #f5eee0;
+    padding: 18px 12px 12px;
+    display: flex; flex-direction: column; gap: 4px;
   }
-  .inv-no-row input { flex: 1; }
-
-  .items-header { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
-  .items-header span { font-size: 12px; color: var(--color-text-secondary); }
-  .add-btn {
-    font-size: 12px; padding: 4px 10px; cursor: pointer;
-    background: var(--color-background-info);
-    color: var(--color-text-info);
-    border: 0.5px solid var(--color-border-info);
-    border-radius: var(--border-radius-md);
+  .side .brand { display: flex; gap: 10px; align-items: center; padding: 4px 8px 16px; }
+  .side .mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--accent); color: var(--primary-dark);
+    font-weight: 800; display: grid; place-items: center; font-size: 14px;
   }
-
-  .line-item { display: grid; grid-template-columns: 1fr 52px 64px 22px; gap: 4px; margin-bottom: 6px; align-items: center; }
-  .line-item input { padding: 5px 6px; font-size: 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); }
-  .remove-btn { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 16px; line-height: 1; padding: 2px; }
-  .remove-btn:hover { color: var(--color-text-danger); }
-
-  .print-btn {
-    width: 100%; margin-top: 14px; padding: 9px;
-    font-size: 13px; font-weight: 500; cursor: pointer;
-    background: #00BFFF; color: #fff;
-    border: none; border-radius: var(--border-radius-md);
+  .nav-label {
+    font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+    color: #9aa8a4; padding: 12px 10px 4px;
   }
-  .print-btn:hover { background: #009fd4; }
+  .nav-btn {
+    width: 100%; text-align: left; border: 0; background: transparent;
+    color: #dce6e3; border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 600;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,.08); }
+  .nav-btn.on { background: #fff; color: var(--primary); }
+  .main { min-width: 0; }
+  .top {
+    height: 56px; border-bottom: 1px solid var(--border); background: var(--card);
+    display: flex; align-items: center; gap: 12px; padding: 0 20px;
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: 24px 20px 140px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+  .btn { border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-danger { background: #fde8ec; color: var(--red); }
+  .btn-accent { background: var(--accent); color: var(--primary-dark); }
+  select, input[type=text], input[type=number], input[type=date], input[type=email],
+  input[type=password], input[type=tel], input[type=datetime-local], textarea {
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: #fff; font-size: 13px; width: 100%;
+  }
+  tr.dim td { opacity: .55; }
+  .chip-void { background: #eee; color: #555; }
+  .chip-off { background: #f3f0ea; color: #888; }
+  label.f { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 10px 14px; }
+  td { padding: 10px 14px; font-size: 13px; border-top: 1px solid var(--border); }
+  .muted { color: var(--muted); }
+  .right { text-align: right; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .callout {
+    background: var(--primary-soft); border: 1px solid #c5d4d0;
+    border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.5;
+  }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .kind-pax { background: #dcfce7; color: #166534; }
+  .kind-out { background: #dbeafe; color: #1e40af; }
+  .kind-in { background: #ffedd5; color: #9a3412; }
+  .dir-sale { background: #e8f0ee; color: #0F3D38; }
+  .dir-buy { background: #fde8ec; color: var(--red); }
+  .chip-sup { background: #fef3c7; color: #92400e; }
+  .paper {
+    max-width: 640px; margin: 0 auto; background: #fff;
+    border: 1px solid var(--border); border-radius: 8px; padding: 28px 32px;
+    box-shadow: 0 8px 28px #00000012;
+  }
+  .paper table td, .paper table th { padding: 8px 10px; font-size: 12px; }
+  .paper thead th { background: #1B7A4E; color: #fff; }
+  .lines-ed td { padding: 6px; }
+  .lines-ed input, .lines-ed select { padding: 6px 8px; }
 
-  .preview-panel { flex: 1; min-width: 0; }
-  .preview-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
-
-  /* ===== INVOICE STYLES ===== */
-  #invoice {
+  .sheet-wrap { max-width: 800px; margin: 0 auto; }
+  .sheet {
     background: #fff;
-    width: 100%;
-    font-family: Arial, sans-serif;
-    color: #111;
-    border: 1px solid #ddd;
-    font-size: 14px;
-    max-width: 800px;
-    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px #0F3D3814;
   }
-
-  .inv-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 30px 30px 0;
-    position: relative;
+  .sheet-accent { height: 6px; background: linear-gradient(90deg, var(--primary) 0 72%, var(--accent) 72%); }
+  .sheet-body { padding: 32px 36px 28px; }
+  .sheet-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 28px; }
+  .sheet-brand { display: flex; gap: 14px; align-items: center; }
+  .sheet-mark {
+    width: 48px; height: 48px; border-radius: 14px; flex: 0 0 auto;
+    background: var(--primary); color: var(--accent);
+    font-weight: 800; display: grid; place-items: center; font-size: 18px;
   }
-
-  .inv-watermark {
-    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background-image: url('logo.jpeg');
-    background-size: 70%;
-    background-repeat: no-repeat;
-    background-position: center;
-    opacity: 0.12;
-    pointer-events: none;
-    z-index: 0;
+  .sheet-logo {
+    height: 88px; width: auto; max-width: 200px;
+    object-fit: contain; display: block; flex: 0 0 auto;
   }
-
-  .inv-logo-area { display: flex; flex-direction: column; align-items: flex-start; }
-  .inv-logo { display: flex; align-items: center; gap: 12px; }
-  .inv-logo img { height: 90px; width: auto; }
-  .inv-logo-text { line-height: 1; }
-  .inv-logo-text .brand { font-size: 36px; font-weight: 900; color: #00BFFF; letter-spacing: 1px; }
-  .inv-logo-text .tagline { font-size: 14px; font-style: italic; color: #555; margin-top: 4px; }
-
-  .inv-corner { position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 80px 80px 0; border-color: transparent #00BFFF transparent transparent; }
-
-  .inv-title-block { text-align: center; padding: 20px 30px; }
-  .inv-title-block h1 { font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #111; }
-  .inv-no-display { color: #00BFFF; font-weight: 700; font-size: 16px; margin-left: 12px; }
-
-  .inv-meta-table { width: calc(100% - 60px); margin: 0 30px 16px; border-collapse: collapse; font-size: 14px; }
-  .inv-meta-table td { border: 1px solid #ccc; padding: 8px 12px; }
-  .inv-meta-table td:first-child { font-weight: 700; width: 100px; background: #f8f8f8; }
-  .inv-meta-table td:nth-child(3) { font-weight: 700; width: 100px; background: #f8f8f8; }
-
-  .inv-items-table { width: calc(100% - 60px); margin: 0 30px 16px; border-collapse: collapse; font-size: 14px; }
-  .inv-items-table th { background: #00BFFF; color: #fff; padding: 10px 14px; text-align: left; font-weight: 700; }
-  .inv-items-table th:last-child, .inv-items-table td:last-child { text-align: right; }
-  .inv-items-table td { border: 1px solid #ddd; padding: 10px 14px; }
-  .inv-items-table tr:nth-child(even) td { background: #f9f9f9; }
-  .inv-total-row td { border: none; padding: 10px 14px; text-align: right; font-weight: 700; font-size: 15px; }
-  .inv-total-row td:last-child { font-size: 16px; color: #111; }
-
-  .inv-footer { display: flex; justify-content: space-between; align-items: flex-end; padding: 12px 30px 20px; border-top: 1px solid #eee; }
-  .inv-payment h4 { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-  .inv-payment p { font-size: 13px; line-height: 1.7; color: #333; }
-  .inv-stamp {
-    width: 90px; height: 90px; border-radius: 50%;
-    border: 2px solid #00BFFF;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #00BFFF; font-size: 9px; font-weight: 700; text-align: center; letter-spacing: 0.5px;
-    opacity: 0.8;
+  .sheet-co { font-family: Fraunces, Georgia, serif; font-size: 22px; letter-spacing: -.02em; line-height: 1.15; }
+  .sheet-co-meta { margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.45; max-width: 280px; }
+  .sheet-doc { text-align: right; }
+  .sheet-kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: .16em;
+    color: var(--accent); text-transform: uppercase;
   }
-  .inv-contact { text-align: center; font-size: 12px; color: #555; padding: 10px 30px 20px; border-top: 1px solid #eee; }
-
+  .sheet-no { font-size: 22px; font-weight: 700; margin-top: 4px; letter-spacing: -.02em; }
+  .sheet-dates { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .sheet-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .sheet-box { background: #F7F4EE; border-radius: 12px; padding: 14px 16px; }
+  .sheet-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .sheet-box b { font-size: 14px; }
+  .sheet-flight {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 18px; padding: 0 2px;
+  }
+  .sheet-lines { width: 100%; border-collapse: collapse; }
+  .sheet-lines th {
+    font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border);
+    background: transparent;
+  }
+  .sheet-lines td { padding: 11px 10px; font-size: 13px; border-top: 0; border-bottom: 1px solid #F0EDE6; vertical-align: top; }
+  .sheet-lines tbody tr:last-child td { border-bottom: 0; }
+  .sheet-sec { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); padding: 16px 10px 6px !important; background: #F7F4EE; }
+  .sheet-foot { display: grid; grid-template-columns: 1fr 240px; gap: 24px; margin-top: 20px; align-items: start; }
+  .sheet-banks { font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .sheet-banks b { color: var(--text); display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .sheet-totals { background: var(--primary); color: #f5eee0; border-radius: 14px; padding: 14px 16px; }
+  .sheet-totals .row-t { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; opacity: .85; margin-bottom: 6px; }
+  .sheet-totals .grand { font-size: 18px; font-weight: 700; opacity: 1; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #ffffff22; }
+  .sheet-note { margin-top: 18px; font-size: 12px; color: var(--muted); }
+  .sheet-badge {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; background: #fff6d6; color: #8a6d12; border-radius: 99px; padding: 3px 10px; margin-bottom: 10px;
+  }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { display: none; }
+    .grid3, .form-grid, .sheet-parties, .sheet-foot { grid-template-columns: 1fr; }
+  }
   @media print {
-    .app-shell { display: block; }
-    .form-panel { display: none; }
-    .preview-label { display: none; }
-    #invoice { border: none; }
-    body { background: white; }
+    @page { size: A4; margin: 12mm; }
+    html, body { height: auto; background: #fff !important; }
+    .side, .top, #logWrap, #modal, #toast, .no-print { display: none !important; }
+    .shell { display: block; min-height: 0; }
+    .page { max-width: none; padding: 0; margin: 0; }
+    .sheet-wrap { max-width: none; }
+    .sheet { border: 0; border-radius: 0; box-shadow: none; }
+    .sheet-body { padding: 0; }
+    .sheet-totals, .sheet-accent, .sheet-mark, .sheet-logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
-
-<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Rayaan Air invoice generator — fill in the form on the left to generate a printable invoice</h2>
-
-<div class="app-shell">
-
-  <!-- FORM -->
-  <div class="form-panel">
-    <h2><i class="ti ti-file-invoice" aria-hidden="true" style="font-size:15px;vertical-align:-2px;margin-right:5px"></i>Invoice details</h2>
-
-    <div class="field">
-      <label>Invoice number</label>
-      <div class="inv-no-row">
-        <span class="inv-prefix">RA -</span>
-        <input type="text" id="f-invno" placeholder="61" oninput="render()">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div>
+        <div class="display" style="font-size:15px">Rayaan</div>
+        <div style="font-size:11px;color:#9aa8a4">InvoiceStore · demo</div>
       </div>
     </div>
-
-    <div class="field">
-      <label>Bill to</label>
-      <input type="text" id="f-billto" placeholder="KEYSOOM" oninput="render()">
+    <div class="nav-label">Learn</div>
+    <button class="nav-btn on" data-act="tab" data-id="how">How it works</button>
+    <div class="nav-label">Work</div>
+    <button class="nav-btn" data-act="tab" data-id="flights">Flights</button>
+    <button class="nav-btn" data-act="tab" data-id="preview">Preview / simulate</button>
+    <button class="nav-btn" data-act="tab" data-id="papers">All papers</button>
+    <button class="nav-btn" data-act="tab" data-id="payments">Payments</button>
+    <button class="nav-btn" data-act="tab" data-id="compare">Month-end compare</button>
+    <div class="nav-label">Catalog</div>
+    <button class="nav-btn" data-act="tab" data-id="parties">Parties</button>
+    <button class="nav-btn" data-act="tab" data-id="aircraft">Aircraft</button>
+    <button class="nav-btn" data-act="tab" data-id="items">Items</button>
+    <div class="nav-label">Setup</div>
+    <button class="nav-btn" data-act="tab" data-id="company">Company</button>
+    <button class="nav-btn" data-act="tab" data-id="banks">Bank accounts</button>
+    <button class="nav-btn" data-act="tab" data-id="users">Users</button>
+    <div style="margin-top:auto;padding:8px">
+      <button class="nav-btn" data-act="reset" style="color:#f5d0d6">Reset sample data</button>
     </div>
-
-    <div class="field">
-      <label>Route</label>
-      <input type="text" id="f-route" placeholder="MGQ – DSM – ABW – MGQ" oninput="render()">
-    </div>
-
-    <div class="field">
-      <label>Flight date</label>
-      <input type="date" id="f-flightdate" oninput="render()">
-    </div>
-
-    <div class="field">
-      <label>Date issued</label>
-      <input type="date" id="f-issuedate" oninput="render()">
-    </div>
-
-    <div class="items-header">
-      <span>Line items</span>
-      <button class="add-btn" onclick="addItem()"><i class="ti ti-plus" aria-hidden="true"></i> Add row</button>
-    </div>
-
-    <div id="items-list"></div>
-
-    <button class="print-btn" onclick="window.print()"><i class="ti ti-printer" aria-hidden="true" style="margin-right:5px"></i>Print / Save PDF</button>
-  </div>
-
-  <!-- PREVIEW -->
-  <div class="preview-panel">
-    <p class="preview-label">Live preview</p>
-    <div id="invoice"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div style="font-size:13px;font-weight:600" id="crumb">How it works</div>
+      <div class="muted" style="margin-left:auto;font-size:12px" id="topMeta">USD · papers only</div>
+    </header>
+    <main id="page" class="page fade"></main>
   </div>
 </div>
 
-<script>
-let items = [
-  { desc: 'HOURS', qty: '3.07', rate: '1400' },
-  { desc: 'FAVORI', qty: '1', rate: '1130' },
-  { desc: 'CREW PERDIM', qty: '1', rate: '300' }
-];
+<div id="logWrap" style="position:fixed;bottom:0;left:0;right:0;z-index:40">
+  <button id="logToggle" style="margin:0 auto;display:block;background:#1f2a28;color:#dce6e3;font-size:11px;font-weight:600;padding:6px 16px;border:0;border-radius:10px 10px 0 0">
+    Event log (<span id="logCount">0</span>) — what the API would do
+  </button>
+  <div id="logDrawer" style="display:none;background:#1f2a28;border-top:1px solid #2a3531">
+    <div id="logLines" class="mono" style="max-width:1080px;margin:0 auto;padding:12px 20px;height:160px;overflow:auto;font-size:11px;color:#9aa8a4"></div>
+  </div>
+</div>
 
-function today() {
-  return new Date().toISOString().split('T')[0];
-}
-
-function fmtDate(val) {
-  if (!val) return '';
-  const [y, m, d] = val.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return d + '-' + months[parseInt(m)-1] + '-' + y;
-}
-
-function addItem() {
-  items.push({ desc: '', qty: '', rate: '' });
-  renderForm();
-  render();
-}
-
-function removeItem(i) {
-  items.splice(i, 1);
-  renderForm();
-  render();
-}
-
-function renderForm() {
-  const list = document.getElementById('items-list');
-  list.innerHTML = items.map((it, i) => `
-    <div class="line-item">
-      <input type="text" placeholder="Description" value="${it.desc}" oninput="items[${i}].desc=this.value;render()">
-      <input type="text" placeholder="Qty" value="${it.qty}" oninput="items[${i}].qty=this.value;render()">
-      <input type="text" placeholder="Rate $" value="${it.rate}" oninput="items[${i}].rate=this.value;render()">
-      <button class="remove-btn" onclick="removeItem(${i})" aria-label="Remove row">&times;</button>
+<div id="modal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;padding:16px">
+  <div id="modalBackdrop" style="position:absolute;inset:0;background:#1f2a28cc"></div>
+  <div id="modalBox" class="fade" style="position:relative;background:#fff;border-radius:20px;width:100%;max-width:460px;max-height:90vh;overflow:auto">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <h3 id="modalTitle" class="display" style="margin:0;font-size:18px"></h3>
+      <button id="modalClose" style="border:0;background:none;font-size:22px;color:var(--muted)">×</button>
     </div>
-  `).join('');
+    <div id="modalBody" style="padding:20px"></div>
+  </div>
+</div>
+<div id="toast" style="display:none;position:fixed;top:68px;right:16px;z-index:60;background:#1f2a28;color:#fff;font-size:13px;border-radius:12px;padding:12px 16px;max-width:320px" class="fade"></div>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const usd = n => (DB.company?.currency_symbol || "$") + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const byId = (arr, id) => (arr || []).find(x => x.id === Number(id));
+const LS = "rayaan-invoicestore-proto-v7";
+const LOGO_URL = "https://i.postimg.cc/Z5mxJ3jJ/Whats-App-Image-2026-09-08-at-15-18-34.jpg";
+
+const KINDS = {
+  Pax: { label: "Pax", cls: "kind-pax", meaning: "Our plane. We sold seats. We pay Favori / fuel / SOMCAS ourselves. No Hours invoice." },
+  CharterOut: { label: "Charter out", cls: "kind-out", meaning: "They rented our aircraft. They own the seats. We send Hours / Perdiem / handling." },
+  CharterIn: { label: "Charter in", cls: "kind-in", meaning: "We rented their aircraft. We still sold seats. They invoice Hours + Perdiem + baked extras." },
+};
+
+function money(n) { return Math.round(Number(n || 0) * 100) / 100; }
+function lineNet(l) { return money(Number(l.qty) * Number(l.rate) - Number(l.discount || 0)); }
+function plusDays(iso, n) {
+  const d = new Date(String(iso).slice(0, 10) + "T12:00:00");
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
 }
+
+function seed() {
+  return {
+    seq: { party: 13, item: 20, flight: 11, invoice: 28, payment: 1, user: 4, bank: 3, aircraft: 4, doc: 4 },
+    sessionUserId: 1,
+    company: {
+      company_id: 1,
+      name: "RAYAAN AIR AND CARGO",
+      phone: "32746314",
+      phone2: "",
+      email: "ops@rayaan.local",
+      logo_ref: LOGO_URL,
+      address: "Mogadishu",
+      currency_code: "USD",
+      currency_symbol: "$",
+      created_at: "2026-01-01T00:00:00",
+    },
+    users: [
+      { id: 1, full_name: "Ahmed Nur", username: "ahmed", password_hash: "demo", is_active: true, created_at: "2026-01-01T00:00:00" },
+      { id: 2, full_name: "Fatima Ali", username: "fatima", password_hash: "demo", is_active: true, created_at: "2026-03-01T00:00:00" },
+      { id: 3, full_name: "Closed account", username: "closed", password_hash: "demo", is_active: false, created_at: "2026-02-01T00:00:00" },
+    ],
+    bank_accounts: [
+      { id: 1, label: "Salaam", bank_name: "Salaam Bank", account_name: "Rayaan Air", account_number: "32746314", notes: "", sort_order: 1, is_active: true },
+      { id: 2, label: "Dahabshiil", bank_name: "Dahabshiil", account_name: "Rayaan Air", account_number: "301014430601", notes: "", sort_order: 2, is_active: true },
+    ],
+    aircraft: [
+      { id: 1, registration: "7Q-SAS", name: "Rayaan", is_active: true },
+      { id: 2, registration: "5Y-IFY", name: "Maandeeq", is_active: true },
+      { id: 3, registration: "5Y-SAC", name: "Saacid", is_active: true },
+    ],
+    parties: [
+      { id: 1, name: "Mogadishu Desk", agency: true, customer: true, supplier: false },
+      { id: 2, name: "Hargeisa Desk", agency: true, customer: true, supplier: false },
+      { id: 3, name: "Maandeeq Air", agency: false, customer: true, supplier: true },
+      { id: 4, name: "Xabadsowdo", agency: false, customer: true, supplier: false },
+      { id: 5, name: "Favori Airports", agency: false, customer: false, supplier: true },
+      { id: 6, name: "SOMCAS", agency: false, customer: false, supplier: true },
+      { id: 7, name: "Fuel MGQ", agency: false, customer: false, supplier: true },
+      { id: 8, name: "Kismayo Desk", agency: true, customer: true, supplier: false },
+      { id: 9, name: "Saacid Air", agency: false, customer: true, supplier: true },
+      { id: 10, name: "Catering MGQ", agency: false, customer: false, supplier: true },
+      { id: 11, name: "Water MGQ", agency: false, customer: false, supplier: true },
+      { id: 12, name: "Djibouti Charter", agency: false, customer: true, supplier: false },
+    ],
+    items: [
+      { id: 1, name: "Block hours", kind: "Other", unit: "hour", sell: true, buy: true },
+      { id: 2, name: "Crew per diem", kind: "Other", sell: true, buy: true },
+      { id: 3, name: "Pass-through (baked Favori)", kind: "Other", sell: true, buy: true },
+      { id: 4, name: "Handling", kind: "Airport", sell: true, buy: true },
+      { id: 5, name: "Landing", kind: "Airport", sell: false, buy: true },
+      { id: 6, name: "Terminal nav", kind: "Airport", sell: false, buy: true },
+      { id: 7, name: "Parking", kind: "Airport", sell: false, buy: true },
+      { id: 8, name: "DCS fees", kind: "Airport", sell: false, buy: true },
+      { id: 9, name: "Airport pax fee", kind: "Airport", sell: false, buy: true },
+      { id: 10, name: "Fuel", kind: "Other", unit: "litre", sell: true, buy: true },
+      { id: 11, name: "Catering", kind: "Other", sell: true, buy: true },
+      { id: 12, name: "Water", kind: "Other", sell: true, buy: true },
+      { id: 13, name: "Adult ticket", kind: "Ticket", sell: true, buy: true },
+      { id: 14, name: "Child ticket", kind: "Ticket", sell: true, buy: true },
+      { id: 15, name: "Infant ticket", kind: "Ticket", sell: true, buy: true },
+      { id: 19, name: "FOC (free of charge)", kind: "Ticket", sell: true, buy: false },
+      { id: 16, name: "Extra baggage", kind: "Other", sell: true, buy: false },
+      { id: 17, name: "Cargo", kind: "Other", sell: true, buy: false },
+      { id: 18, name: "Commission", kind: "Other", sell: true, buy: false },
+    ],
+    flights: [
+      {
+        id: 1, date: "2026-08-30", route: "MGQ–LUQ", tail: "7Q-SAS",
+        deal: "Pax", lease: null,
+        hours: null, hourRate: null, perdiem: null,
+        note: "Own plane. Agency income. We pay SOMCAS ourselves. No Hours paper.",
+      },
+      {
+        id: 2, date: "2026-08-28", route: "MGQ–GLK–GLK–MGQ", tail: "5Y-IFY",
+        deal: "CharterIn", lease: 3,
+        hours: 3.44, hourRate: 1500, perdiem: 300,
+        note: "Their plane, our seats. Agency income like Pax. Maandeeq bills Hours + baked FAVORI + Perdiem. Favori 174350 is support — do not add twice.",
+      },
+      {
+        id: 3, date: "2026-08-10", route: "MGQ–BIIB", tail: "7Q-SAS",
+        deal: "CharterOut", lease: 4,
+        hours: 2.2, hourRate: 1500, perdiem: 300,
+        note: "They own the passengers. We send Hours / handling / Perdiem. No agency invoice.",
+      },
+      {
+        id: 4, date: "2026-08-02", route: "MGQ–BIIB", tail: "7Q-SAS",
+        deal: "Pax", lease: null,
+        hours: null, hourRate: null, perdiem: null,
+        note: "Own ops. Fuel + Favori as supplier bills we owe.",
+      },
+      {
+        id: 5, date: "2026-08-15", route: "MGQ–KMU", tail: "7Q-SAS",
+        deal: "Pax", lease: null,
+        hours: null, hourRate: null, perdiem: null,
+        note: "Papers incomplete: agency invoice in, fuel/Favori not arrived yet. Month-end will look short on costs.",
+      },
+      {
+        id: 6, date: "2026-08-20", route: "MGQ–GLK–MGQ", tail: "5Y-SAC",
+        deal: "CharterIn", lease: 9,
+        hours: 2.8, hourRate: 1500, perdiem: 300,
+        note: "Saacid fat invoice: Hours + Perdiem + fuel + catering on their paper. We still sold seats. Favori we pay ourselves (not baked).",
+      },
+      {
+        id: 7, date: "2026-08-08", route: "JIB–ADEN", tail: "7Q-SAS",
+        deal: "CharterOut", lease: 12,
+        hours: 4, hourRate: 1400, perdiem: 300,
+        note: "Short paper we send (Hours + Perdiem only). Fuel we paid and did not bill back — eats margin.",
+      },
+      {
+        id: 8, date: "2026-08-05", route: "MGQ–BIIB", tail: "5Y-IFY",
+        deal: "CharterIn", lease: 3,
+        hours: 1.2, hourRate: 1500, perdiem: 300,
+        note: "Cost only. We rented Maandeeq and did not sell seats — no agency paper.",
+      },
+      {
+        id: 9, date: "2026-08-22", route: "MGQ–LUQ", tail: "7Q-SAS",
+        deal: "Pax", lease: null,
+        hours: null, hourRate: null, perdiem: null,
+        note: "Full Pax stack: two desks, SOMCAS, fuel, Favori, catering, water.",
+      },
+      {
+        id: 10, date: "2026-08-12", route: "MGQ–KMU", tail: "7Q-SAS",
+        deal: "CharterOut", lease: 4,
+        hours: 3, hourRate: 1500, perdiem: 300,
+        note: "Fat paper we send (Hours, FAVORI, fuel, water). Fuel and Favori are pass-through — profit is Hours + Perdiem + water.",
+      },
+    ],
+    invoices: [
+      {
+        id: 1, no: "INV-000101", dir: "Sale", kind: "Agency", party: 1, flight: 1,
+        status: "Unpaid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 18, rate: 160, pax: "Adult" },
+          { item: "TICKET_CHILD", desc: "Child", qty: 2, rate: 135, pax: "Child" },
+          { item: "TICKET_INFANT", desc: "Infant", qty: 1, rate: 50, pax: "Infant" },
+          { item: "FOC", desc: "FOC", qty: 1, rate: 0, pax: "FOC" },
+          { item: "BAGGAGE", desc: "Extra baggage", qty: 1, rate: 70, pax: "" },
+          { item: "CARGO", desc: "Cargo", qty: 1, rate: 180, pax: "" },
+          { item: "COMMISSION", desc: "Commission", qty: 1, rate: 40, pax: "" },
+        ],
+      },
+      {
+        id: 2, no: "INV-000102", dir: "Sale", kind: "Agency", party: 2, flight: 1,
+        status: "Partial", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 10, rate: 160, pax: "Adult" },
+          { item: "CARGO", desc: "Cargo", qty: 1, rate: 60, pax: "" },
+        ],
+      },
+      {
+        id: 3, no: "BILL-000040", dir: "Purchase", kind: "Supplier", party: 6, flight: 1,
+        status: "Paid", their: "R-5426", supporting: false, discount: 0,
+        lines: [
+          { item: "PAX_FEE", desc: "Partenza Aircraft Big", qty: 1, rate: 100, pax: "" },
+          { item: "PAX_FEE", desc: "Passenger safety × 30", qty: 30, rate: 2, pax: "" },
+          { item: "TICKET_ADULT", desc: "SOMCAS 3% of ticket $160", qty: 28, rate: 4.8, pax: "Adult" },
+          { item: "TICKET_CHILD", desc: "SOMCAS 3% of ticket $135", qty: 2, rate: 4.05, pax: "Child" },
+        ],
+      },
+      {
+        id: 4, no: "BILL-000026", dir: "Purchase", kind: "CharterPax", party: 3, flight: 2,
+        status: "Unpaid", their: "INV-000026", supporting: false, discount: 0,
+        lines: [
+          { item: "HOURS", desc: "HOURS", qty: 3.44, rate: 1500, pax: "" },
+          { item: "PASS_THROUGH", desc: "FAVORI", qty: 1, rate: 1046, pax: "", source: 5 },
+          { item: "PERDIEM", desc: "PERDIM", qty: 1, rate: 300, pax: "" },
+        ],
+      },
+      {
+        id: 5, no: "BILL-000025", dir: "Purchase", kind: "Supplier", party: 5, flight: 2,
+        status: "Paid", their: "174350", supporting: true, discount: 25,
+        lines: [
+          { item: "HANDLING", desc: "Handling passenger flight", qty: 1, rate: 325, pax: "" },
+          { item: "LANDING", desc: "Landing", qty: 1, rate: 168, pax: "" },
+          { item: "NAV", desc: "Terminal nav Over 20T", qty: 1, rate: 275, pax: "" },
+          { item: "PAX_FEE", desc: "PAX domestic adult", qty: 30, rate: 5, pax: "" },
+          { item: "PARKING", desc: "Parking night stop Over 20T", qty: 1, rate: 120, pax: "" },
+          { item: "DCS", desc: "DCS fees", qty: 33, rate: 1, pax: "" },
+        ],
+      },
+      {
+        id: 10, no: "INV-000110", dir: "Sale", kind: "Agency", party: 1, flight: 2,
+        status: "Unpaid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 24, rate: 160, pax: "Adult" },
+          { item: "TICKET_CHILD", desc: "Child", qty: 3, rate: 135, pax: "Child" },
+          { item: "TICKET_INFANT", desc: "Infant", qty: 1, rate: 50, pax: "Infant" },
+          { item: "BAGGAGE", desc: "Extra baggage", qty: 1, rate: 90, pax: "" },
+          { item: "CARGO", desc: "Cargo", qty: 1, rate: 120, pax: "" },
+          { item: "COMMISSION", desc: "Commission", qty: 1, rate: 45, pax: "" },
+        ],
+      },
+      {
+        id: 6, no: "INV-000088", dir: "Sale", kind: "CharterPax", party: 4, flight: 3,
+        status: "Unpaid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "HOURS", desc: "HOURS", qty: 2.2, rate: 1500, pax: "" },
+          { item: "PASS_THROUGH", desc: "HANDLING", qty: 1, rate: 963, pax: "" },
+          { item: "PERDIEM", desc: "PERDIM", qty: 1, rate: 300, pax: "" },
+        ],
+      },
+      {
+        id: 7, no: "BILL-000012", dir: "Purchase", kind: "Supplier", party: 7, flight: 4,
+        status: "Paid", their: "FUEL-0802", supporting: false, discount: 0,
+        lines: [{ item: "FUEL", desc: "Fuel 1204 L", qty: 1204, rate: 1.69, pax: "" }],
+      },
+      {
+        id: 8, no: "BILL-000013", dir: "Purchase", kind: "Supplier", party: 5, flight: 4,
+        status: "Paid", their: "H-0802", supporting: false, discount: 0,
+        lines: [{ item: "HANDLING", desc: "Handling", qty: 1, rate: 1001, pax: "" }],
+      },
+      {
+        id: 9, no: "INV-000090", dir: "Sale", kind: "Agency", party: 1, flight: 4,
+        status: "Paid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 22, rate: 160, pax: "Adult" },
+          { item: "TICKET_CHILD", desc: "Child", qty: 3, rate: 135, pax: "Child" },
+          { item: "BAGGAGE", desc: "Extra baggage", qty: 1, rate: 18, pax: "" },
+        ],
+      },
+      {
+        id: 11, no: "INV-000115", dir: "Sale", kind: "Agency", party: 8, flight: 5,
+        status: "Unpaid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 16, rate: 170, pax: "Adult" },
+          { item: "TICKET_CHILD", desc: "Child", qty: 2, rate: 140, pax: "Child" },
+          { item: "BAGGAGE", desc: "Extra baggage", qty: 1, rate: 55, pax: "" },
+        ],
+      },
+      {
+        id: 12, no: "INV-000120", dir: "Sale", kind: "Agency", party: 1, flight: 6,
+        status: "Unpaid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 20, rate: 160, pax: "Adult" },
+          { item: "TICKET_INFANT", desc: "Infant", qty: 1, rate: 50, pax: "Infant" },
+          { item: "CARGO", desc: "Cargo", qty: 1, rate: 95, pax: "" },
+        ],
+      },
+      {
+        id: 13, no: "BILL-000061", dir: "Purchase", kind: "CharterPax", party: 9, flight: 6,
+        status: "Unpaid", their: "SA-8841", supporting: false, discount: 0,
+        lines: [
+          { item: "HOURS", desc: "HOURS", qty: 2.8, rate: 1500, pax: "" },
+          { item: "PERDIEM", desc: "PERDIM", qty: 1, rate: 300, pax: "" },
+          { item: "FUEL", desc: "Fuel (on Saacid paper)", qty: 1, rate: 1800, pax: "" },
+          { item: "CATERING", desc: "Catering", qty: 1, rate: 120, pax: "" },
+        ],
+      },
+      {
+        id: 14, no: "BILL-000062", dir: "Purchase", kind: "Supplier", party: 5, flight: 6,
+        status: "Unpaid", their: "174410", supporting: false, discount: 0,
+        lines: [{ item: "HANDLING", desc: "Handling — we pay Favori, not baked", qty: 1, rate: 890, pax: "" }],
+      },
+      {
+        id: 15, no: "INV-000130", dir: "Sale", kind: "CharterPax", party: 12, flight: 7,
+        status: "Unpaid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "HOURS", desc: "HOURS", qty: 4, rate: 1400, pax: "" },
+          { item: "PERDIEM", desc: "PERDIM", qty: 1, rate: 300, pax: "" },
+        ],
+      },
+      {
+        id: 16, no: "BILL-000070", dir: "Purchase", kind: "Supplier", party: 7, flight: 7,
+        status: "Paid", their: "FUEL-JIB", supporting: false, discount: 0,
+        lines: [{ item: "FUEL", desc: "Fuel we did not bill back", qty: 1, rate: 3200, pax: "" }],
+      },
+      {
+        id: 17, no: "BILL-000080", dir: "Purchase", kind: "CharterPax", party: 3, flight: 8,
+        status: "Paid", their: "INV-000031", supporting: false, discount: 0,
+        lines: [
+          { item: "HOURS", desc: "HOURS", qty: 1.2, rate: 1500, pax: "" },
+          { item: "PERDIEM", desc: "PERDIM", qty: 1, rate: 300, pax: "" },
+        ],
+      },
+      {
+        id: 18, no: "INV-000140", dir: "Sale", kind: "Agency", party: 2, flight: 9,
+        status: "Paid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 10, rate: 160, pax: "Adult" },
+          { item: "TICKET_CHILD", desc: "Child", qty: 4, rate: 135, pax: "Child" },
+          { item: "TICKET_INFANT", desc: "Infant", qty: 2, rate: 50, pax: "Infant" },
+          { item: "FOC", desc: "FOC staff", qty: 2, rate: 0, pax: "FOC" },
+          { item: "BAGGAGE", desc: "Extra baggage", qty: 1, rate: 40, pax: "" },
+        ],
+      },
+      {
+        id: 19, no: "INV-000141", dir: "Sale", kind: "Agency", party: 1, flight: 9,
+        status: "Partial", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "TICKET_ADULT", desc: "Adult", qty: 5, rate: 160, pax: "Adult" },
+          { item: "CARGO", desc: "Cargo", qty: 1, rate: 220, pax: "" },
+          { item: "COMMISSION", desc: "Commission", qty: 1, rate: 25, pax: "" },
+        ],
+      },
+      {
+        id: 20, no: "BILL-000090", dir: "Purchase", kind: "Supplier", party: 6, flight: 9,
+        status: "Paid", their: "R-5510", supporting: false, discount: 0,
+        lines: [
+          { item: "PAX_FEE", desc: "Partenza Aircraft Big", qty: 1, rate: 100, pax: "" },
+          { item: "TICKET_ADULT", desc: "SOMCAS 3% of $160", qty: 15, rate: 4.8, pax: "Adult" },
+          { item: "TICKET_CHILD", desc: "SOMCAS 3% of $135", qty: 4, rate: 4.05, pax: "Child" },
+        ],
+      },
+      {
+        id: 21, no: "BILL-000091", dir: "Purchase", kind: "Supplier", party: 7, flight: 9,
+        status: "Paid", their: "FUEL-0822", supporting: false, discount: 0,
+        lines: [{ item: "FUEL", desc: "Fuel", qty: 1, rate: 1500, pax: "" }],
+      },
+      {
+        id: 22, no: "BILL-000092", dir: "Purchase", kind: "Supplier", party: 5, flight: 9,
+        status: "Paid", their: "H-0822", supporting: false, discount: 0,
+        lines: [{ item: "HANDLING", desc: "Handling", qty: 1, rate: 700, pax: "" }],
+      },
+      {
+        id: 23, no: "BILL-000093", dir: "Purchase", kind: "Supplier", party: 10, flight: 9,
+        status: "Paid", their: "CAT-0822", supporting: false, discount: 0,
+        lines: [{ item: "CATERING", desc: "Catering", qty: 1, rate: 85, pax: "" }],
+      },
+      {
+        id: 24, no: "BILL-000094", dir: "Purchase", kind: "Supplier", party: 11, flight: 9,
+        status: "Paid", their: "W-0822", supporting: false, discount: 0,
+        lines: [{ item: "WATER", desc: "Water", qty: 1, rate: 40, pax: "" }],
+      },
+      {
+        id: 25, no: "INV-000150", dir: "Sale", kind: "CharterPax", party: 4, flight: 10,
+        status: "Unpaid", their: "", supporting: false, discount: 0,
+        lines: [
+          { item: "HOURS", desc: "HOURS", qty: 3, rate: 1500, pax: "" },
+          { item: "PASS_THROUGH", desc: "FAVORI", qty: 1, rate: 1100, pax: "", source: 26 },
+          { item: "FUEL", desc: "Fuel billed on", qty: 1, rate: 2000, pax: "" },
+          { item: "WATER", desc: "Water billed on", qty: 1, rate: 50, pax: "" },
+          { item: "PERDIEM", desc: "PERDIM", qty: 1, rate: 300, pax: "" },
+        ],
+      },
+      {
+        id: 26, no: "BILL-000100", dir: "Purchase", kind: "Supplier", party: 5, flight: 10,
+        status: "Paid", their: "174500", supporting: true, discount: 0,
+        lines: [{ item: "HANDLING", desc: "Favori detail behind $1,100", qty: 1, rate: 1100, pax: "" }],
+      },
+      {
+        id: 27, no: "BILL-000101", dir: "Purchase", kind: "Supplier", party: 7, flight: 10,
+        status: "Paid", their: "FUEL-0812", supporting: false, discount: 0,
+        lines: [{ item: "FUEL", desc: "Fuel we paid then billed on", qty: 1, rate: 2000, pax: "" }],
+      },
+    ],
+    invoice_docs: [
+      { id: 1, invoice_id: 4, file_name: "maandeeq air 31FAVORI.pdf", file_ref: "invoicestore/references/maandeeq air 31FAVORI.pdf", notes: "Charter Pax we received", created_at: "2026-08-28T09:00:00" },
+      { id: 2, invoice_id: 5, file_name: "CamScanner 21-08-2026 17.39(1).pdf", file_ref: "invoicestore/references/CamScanner 21-08-2026 17.39(1).pdf", notes: "Favori support behind FAVORI $1,046", created_at: "2026-08-28T09:10:00" },
+      { id: 3, invoice_id: 1, file_name: "WhatsApp Image 2026-09-07 at 20.50.46.jpeg", file_ref: "invoicestore/references/WhatsApp Image 2026-09-07 at 20.50.46.jpeg", notes: "Agency paper photo", created_at: "2026-08-30T11:00:00" },
+    ],
+  };
+}
+
+function hydrate(db) {
+  const fresh = seed();
+  db.seq = Object.assign({ party: 13, item: 20, flight: 11, invoice: 28, payment: 1, user: 4, bank: 3, aircraft: 4, doc: 4 }, db.seq);
+  db.sessionUserId = db.sessionUserId || 1;
+  db.company = db.company || fresh.company;
+  db.users = db.users || fresh.users;
+  db.bank_accounts = db.bank_accounts || fresh.bank_accounts;
+  db.aircraft = db.aircraft || fresh.aircraft;
+  db.payments = db.payments || [];
+  db.invoice_docs = db.invoice_docs || fresh.invoice_docs || [];
+  (db.parties || []).forEach(p => {
+    if (p.agency != null) {
+      p.is_agency = !!p.agency;
+      p.is_customer = !!p.customer;
+      p.is_supplier = !!p.supplier;
+    }
+    p.phone = p.phone || "";
+    p.email = p.email || "";
+    p.address = p.address || "";
+    p.notes = p.notes || "";
+    p.is_active = p.is_active !== false;
+  });
+  (db.items || []).forEach(it => {
+    if (it.sell != null) { it.can_sell = !!it.sell; it.can_buy = !!it.buy; }
+    delete it.code;
+    const fold = { Hours: "Other", PerDiem: "Other", Fuel: "Other", PassThrough: "Other", Baggage: "Other", Cargo: "Other", Commission: "Other", Catering: "Other" };
+    if (fold[it.kind]) it.kind = fold[it.kind];
+    if (!["Ticket", "Airport", "Other"].includes(it.kind)) it.kind = "Other";
+    const nm = (it.name || "").toLowerCase();
+    it.unit = it.unit || (nm.includes("hour") ? "hour" : nm.includes("fuel") ? "litre" : "each");
+    it.is_system = it.is_system !== false;
+    it.is_active = it.is_active !== false;
+  });
+  (db.flights || []).forEach(f => {
+    f.notes = f.notes || f.note || "";
+    if (!f.aircraft_id && f.tail && db.aircraft) {
+      const ac = db.aircraft.find(a => a.registration === f.tail);
+      f.aircraft_id = ac ? ac.id : 1;
+    }
+  });
+  const seedItemId = {
+    HOURS: 1, PERDIEM: 2, PASS_THROUGH: 3, HANDLING: 4, LANDING: 5, NAV: 6,
+    PARKING: 7, DCS: 8, PAX_FEE: 9, FUEL: 10, CATERING: 11, WATER: 12,
+    TICKET_ADULT: 13, TICKET_CHILD: 14, TICKET_INFANT: 15, BAGGAGE: 16,
+    CARGO: 17, COMMISSION: 18, FOC: 19,
+  };
+  (db.invoices || []).forEach(inv => {
+    const f = (db.flights || []).find(x => x.id === inv.flight);
+    inv.issue_date = inv.issue_date || f?.date || "2026-08-01";
+    inv.due_date = inv.due_date || plusDays(inv.issue_date, 14);
+    inv.notes = inv.notes || "";
+    delete inv.attachment_ref;
+    inv.voided = !!inv.voided;
+    inv.void_reason = inv.void_reason || "";
+    inv.created_at = inv.created_at || inv.issue_date + "T08:00:00";
+    (inv.lines || []).forEach(l => {
+      if (!l.item_id && typeof l.item === "string") l.item_id = seedItemId[l.item];
+      else if (!l.item_id && l.item) l.item_id = Number(l.item);
+      const it = (db.items || []).find(i => i.id === l.item_id);
+      if (it) { l.item_id = it.id; l.item_name = it.name; }
+      delete l.item;
+      l.discount = Number(l.discount || 0);
+      if (!l.pax) l.pax = null;
+    });
+  });
+  if (!db.payments.length) {
+    let pid = 1;
+    db.invoices.forEach(inv => {
+      const tot = money((inv.lines || []).reduce((a, l) => a + lineNet(l), 0) - Number(inv.discount || 0));
+      if (tot <= 0) return;
+      if (inv.status === "Paid") {
+        db.payments.push({
+          id: pid, invoice_id: inv.id, no: "PAY" + String(pid).padStart(6, "0"),
+          date: inv.issue_date + "T10:00:00", amount: tot, notes: "Seed settle", voided: false,
+        });
+        pid++;
+      } else if (inv.status === "Partial") {
+        db.payments.push({
+          id: pid, invoice_id: inv.id, no: "PAY" + String(pid).padStart(6, "0"),
+          date: inv.issue_date + "T10:00:00", amount: money(tot / 2), notes: "Seed partial", voided: false,
+        });
+        pid++;
+      }
+    });
+    db.seq.payment = pid;
+  }
+  db.invoices.forEach(inv => syncInvoice(inv, db.payments));
+  return db;
+}
+
+function syncInvoice(inv, payments) {
+  const pays = payments || DB.payments || [];
+  const sub = (inv.lines || []).reduce((a, l) => a + lineNet(l), 0);
+  inv.sub_total = money(sub);
+  inv.total_amount = money(sub - Number(inv.discount || 0));
+  inv.amount_paid = money(pays.filter(p => p.invoice_id === inv.id && !p.voided).reduce((a, p) => a + Number(p.amount), 0));
+  inv.balance_due = money(inv.total_amount - inv.amount_paid);
+  if (inv.amount_paid <= 0) inv.status = "Unpaid";
+  else if (inv.amount_paid + 0.009 >= inv.total_amount) inv.status = "Paid";
+  else inv.status = "Partial";
+  return inv;
+}
+
+let DB = hydrate(seed());
+try {
+  const raw = localStorage.getItem(LS);
+  if (raw) DB = hydrate(JSON.parse(raw));
+} catch (_) { /* keep seed */ }
+
+function persist() {
+  DB.invoices.forEach(inv => syncInvoice(inv, DB.payments));
+  localStorage.setItem(LS, JSON.stringify(DB));
+}
+
+const LOG = [];
+function log(kind, msg, extra) {
+  LOG.unshift({ t: new Date().toLocaleTimeString(), kind, msg, extra });
+  $("logCount").textContent = String(LOG.length);
+  $("logLines").innerHTML = LOG.map(x =>
+    `<div><span style="color:#C9A227">${esc(x.t)}</span> <b style="color:${x.kind === "warn" ? "#f5d0d6" : "#9fdfc4"}">${esc(x.kind)}</b> ${esc(x.msg)}${x.extra ? " · " + esc(JSON.stringify(x.extra)) : ""}</div>`
+  ).join("");
+}
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+}
+
+function lineAmt(l) { return lineNet(l); }
+function invSub(inv) {
+  return money((inv.lines || []).reduce((a, l) => a + lineNet(l), 0) - Number(inv.discount || 0));
+}
+function partyName(id) { return byId(DB.parties, id)?.name || "—"; }
+function flightOf(id) { return byId(DB.flights, id); }
+function who() { return byId(DB.users, DB.sessionUserId) || DB.users.find(u => u.is_active) || { full_name: "—", id: 0 }; }
+function tailOf(f) { return byId(DB.aircraft, f.aircraft_id)?.registration || f.tail || "—"; }
+function itemOfLine(l) { return byId(DB.items, l.item_id || l.item); }
+function isHeadItem(it) { return it && it.kind === "Ticket"; }
+function defaultPaxFor(it) {
+  if (!it || it.kind !== "Ticket") return null;
+  const n = (it.name || "").toLowerCase();
+  if (n.includes("child")) return "Child";
+  if (n.includes("infant")) return "Infant";
+  if (n.includes("foc") || n.includes("free")) return "FOC";
+  return "Adult";
+}
+function itemByName(needle) {
+  const n = String(needle || "").toLowerCase();
+  return DB.items.find(i => i.name.toLowerCase().includes(n));
+}
+function lineKind(l) { return itemOfLine(l)?.kind; }
+function lineName(l) { return (itemOfLine(l)?.name || l.item_name || "").toLowerCase(); }
+function docsOn(invId) { return (DB.invoice_docs || []).filter(d => d.invoice_id === Number(invId)); }
+function bankLines() {
+  return (DB.bank_accounts || []).filter(b => b.is_active).sort((a, b) => a.sort_order - b.sort_order)
+    .map(b => `${b.bank_name} ${b.account_number}`).join(" · ");
+}
+function papersOn(fid, includeVoid) {
+  return DB.invoices.filter(i => i.flight === fid && (includeVoid || !i.voided));
+}
+function invPays(invId) { return (DB.payments || []).filter(p => p.invoice_id === invId); }
+function payable(inv) { return !inv.voided && !inv.supporting; }
+function flightInc(f) { return papersOn(f.id).filter(i => i.dir === "Sale" && payable(i)).reduce((a, i) => a + invSub(i), 0); }
+function flightCost(f) { return papersOn(f.id).filter(i => i.dir === "Purchase" && payable(i)).reduce((a, i) => a + invSub(i), 0); }
+function headsFromPapers(fid) {
+  let a = 0, c = 0, i = 0, foc = 0;
+  papersOn(fid).filter(inv => inv.kind === "Agency" && inv.dir === "Sale").forEach(inv => {
+    inv.lines.forEach(l => {
+      const q = Number(l.qty) || 0;
+      if (l.pax === "Adult") a += q;
+      else if (l.pax === "Child") c += q;
+      else if (l.pax === "Infant") i += q;
+      else if (l.pax === "FOC" || (itemOfLine(l)?.name || "").toLowerCase().includes("foc")) foc += q;
+    });
+  });
+  if (!a && !c && !i && !foc) return "—";
+  return `${a}A ${c}C ${i}I${foc ? ` ${foc} FOC` : ""}`;
+}
+function ourSeats(f) { return f.deal !== "CharterOut"; }
+
+function chipDeal(d) {
+  const k = KINDS[d];
+  return `<span class="chip ${k.cls}">${k.label}</span>`;
+}
+function chipDir(dir) {
+  return dir === "Sale"
+    ? `<span class="chip dir-sale">We send · income</span>`
+    : `<span class="chip dir-buy">We receive · cost</span>`;
+}
+
+const UI = { tab: "how", flightId: 1, paperId: 4, showVoid: false };
+let draftLines = [];
+const PREVIEW = {
+  deal: "Pax",
+  date: "2026-08-25",
+  route: "MGQ–LUQ",
+  lines: [],
+};
+
+function go(tab, extra) {
+  UI.tab = tab;
+  if (tab === "flight") UI.flightId = extra;
+  if (tab === "paper") UI.paperId = extra;
+  document.querySelectorAll(".nav-btn[data-act=tab]").forEach(b => {
+    b.classList.toggle("on", b.dataset.id === (tab === "flight" ? "flights" : tab === "paper" ? "papers" : tab));
+  });
+  render();
+}
+
+function openModal(title, bodyHtml, wide) {
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = bodyHtml;
+  $("modalBox").style.maxWidth = wide === "xl" ? "960px" : wide ? "760px" : "520px";
+  $("modal").style.display = "flex";
+}
+function closeModal() {
+  $("modal").style.display = "none";
+  $("modalBody").onclick = null;
+}
+
+function padNo(prefix, id) {
+  return prefix + String(id).padStart(6, "0");
+}
+
+const titles = {
+  how: "How it works",
+  flights: "Flights",
+  flight: "Flight",
+  papers: "All papers",
+  paper: "Paper",
+  payments: "Payments",
+  compare: "Month-end compare",
+  preview: "Preview / simulate",
+  parties: "Parties",
+  aircraft: "Aircraft",
+  items: "Items",
+  company: "Company",
+  banks: "Bank accounts",
+  users: "Users",
+};
 
 function render() {
-  const invNo = document.getElementById('f-invno').value.trim();
-  const billTo = document.getElementById('f-billto').value.trim() || 'KEYSOOM';
-  const route = document.getElementById('f-route').value.trim() || 'MGQ – DSM – ABW – MGQ';
-  const flightDate = fmtDate(document.getElementById('f-flightdate').value) || '2-MAY-2026';
-  const issueDate = fmtDate(document.getElementById('f-issuedate').value) || '5-may-2026';
+  $("crumb").textContent = titles[UI.tab] || UI.tab;
+  const u = who();
+  const c = DB.company || {};
+  $("topMeta").textContent = `${c.currency_code || "USD"} · ${u.full_name} · papers only, not QuickBooks`;
+  const el = $("page");
+  el.classList.remove("fade");
+  void el.offsetWidth;
+  el.classList.add("fade");
+  const map = {
+    how: pageHow, flights: pageFlights, flight: pageFlight, papers: pagePapers,
+    paper: pagePaper, payments: pagePayments, compare: pageCompare, preview: pagePreview,
+    parties: pageParties, aircraft: pageAircraft, items: pageItems,
+    company: pageCompany, banks: pageBanks, users: pageUsers,
+  };
+  el.innerHTML = (map[UI.tab] || pageHow)();
+  if (UI.tab === "preview") bindPreview();
+}
 
-  let total = 0;
-  const rows = items.map((it, i) => {
-    const qty = parseFloat(it.qty) || 0;
-    const rate = parseFloat(it.rate) || 0;
-    const amt = qty * rate;
-    total += amt;
-    const amtStr = amt ? '$' + amt.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0}) : '';
+function pageHow() {
+  return `
+    <h1 class="display" style="margin:0 0 8px;font-size:28px">Whose plane. Then the papers.</h1>
+    <p class="muted" style="margin:0 0 20px;max-width:680px">
+      Us = <b>Rayaan</b>. Clerk picks Pax / Charter in / Charter out. File each PDF as printed.
+      A cost sits in one envelope: the airline paper, or a supplier bill we pay — not both as payable.
+    </p>
+    <div class="grid3" style="margin-bottom:16px">
+      ${["Pax","CharterIn","CharterOut"].map(d => `
+        <div class="card" style="padding:16px">
+          ${chipDeal(d)}
+          <div class="display" style="font-size:18px;margin:8px 0 4px">${KINDS[d].label}</div>
+          <div class="muted" style="font-size:13px">${KINDS[d].meaning}</div>
+        </div>`).join("")}
+    </div>
+    <div class="callout" style="margin-bottom:16px">
+      <b>FOC</b> = free of charge — a passenger who flies with no ticket money (staff, complimentary). Qty on the agency paper at <b>$0</b>. Not a column on the flight.
+      <br><br>
+      Line <b>Pax</b> (Adult / Child / Infant / FOC) shows only when the item kind is <b>Ticket</b> — including SOMCAS 3% on ticket items. Fuel / Hours / bags store null. Do not force blank.
+      <br><br>
+      <b>Charter in is Pax on money in</b> — agency papers if we sold seats.
+      The difference is cost: they invoice <b>Hours + Perdiem</b>, and may bake Favori / fuel / catering onto that paper.
+    </div>
+    <div class="card" style="overflow:hidden;margin-bottom:16px">
+      <table>
+        <thead><tr><th>Paper</th><th>Direction</th><th>Lines</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Agency invoice</td><td>We send</td>
+            <td>Pax <b>and</b> Charter in — copy the ticket paper</td>
+            <td><button class="btn btn-ghost" data-act="open-paper" data-id="10">Charter in sample</button></td>
+          </tr>
+          <tr>
+            <td>Charter Pax we receive</td><td>We pay</td>
+            <td>Hours, FAVORI, Perdiem — or whatever they printed</td>
+            <td><button class="btn btn-ghost" data-act="open-paper" data-id="4">Maandeeq</button></td>
+          </tr>
+          <tr>
+            <td>Charter Pax we send</td><td>They pay us</td>
+            <td>Same layout, Charter out</td>
+            <td><button class="btn btn-ghost" data-act="open-paper" data-id="6">See sample</button></td>
+          </tr>
+          <tr>
+            <td>Supplier bill</td><td>We pay</td>
+            <td>Favori / fuel / SOMCAS we owe — or <b>support</b> behind a baked line</td>
+            <td><button class="btn btn-ghost" data-act="open-paper" data-id="5">Favori support</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" data-act="tab" data-id="flights">Open flights</button>
+      <button class="btn btn-accent" data-act="tab" data-id="preview">Preview a trip first</button>
+      <button class="btn btn-ghost" data-act="tab" data-id="compare">Month-end vs sheet / QB</button>
+    </div>
+  `;
+}
+
+function suggestedPreviewLines(deal) {
+  const id = needle => itemByName(needle)?.id;
+  if (deal === "CharterIn") return [
+    { item_id: id("adult ticket"), desc: "Adult", qty: 24, rate: 160, dir: "Sale" },
+    { item_id: id("child ticket"), desc: "Child", qty: 3, rate: 135, dir: "Sale" },
+    { item_id: id("infant ticket"), desc: "Infant", qty: 1, rate: 50, dir: "Sale" },
+    { item_id: id("foc"), desc: "FOC", qty: 1, rate: 0, dir: "Sale" },
+    { item_id: id("extra baggage"), desc: "Extra baggage", qty: 1, rate: 90, dir: "Sale" },
+    { item_id: id("block hours"), desc: "Hours we pay them", qty: 3.44, rate: 1500, dir: "Purchase" },
+    { item_id: id("per diem"), desc: "Per diem on their paper", qty: 1, rate: 300, dir: "Purchase" },
+    { item_id: id("pass-through"), desc: "FAVORI baked on their paper", qty: 1, rate: 1046, dir: "Purchase" },
+  ];
+  if (deal === "CharterOut") return [
+    { item_id: id("block hours"), desc: "Hours we bill them", qty: 2.2, rate: 1500, dir: "Sale" },
+    { item_id: id("per diem"), desc: "Per diem we bill", qty: 1, rate: 300, dir: "Sale" },
+    { item_id: id("pass-through"), desc: "Handling billed on", qty: 1, rate: 963, dir: "Sale" },
+    { item_id: id("handling"), desc: "Handling we pay", qty: 1, rate: 963, dir: "Purchase" },
+    { item_id: id("fuel"), desc: "Fuel we pay (add a Sale fuel line to bill it on)", qty: 1, rate: 2000, dir: "Purchase" },
+  ];
+  return [
+    { item_id: id("adult ticket"), desc: "Adult", qty: 28, rate: 160, dir: "Sale" },
+    { item_id: id("child ticket"), desc: "Child", qty: 2, rate: 135, dir: "Sale" },
+    { item_id: id("infant ticket"), desc: "Infant", qty: 1, rate: 50, dir: "Sale" },
+    { item_id: id("foc"), desc: "FOC (free of charge)", qty: 1, rate: 0, dir: "Sale" },
+    { item_id: id("extra baggage"), desc: "Extra baggage", qty: 1, rate: 70, dir: "Sale" },
+    { item_id: id("cargo"), desc: "Cargo", qty: 1, rate: 180, dir: "Sale" },
+    { item_id: id("commission"), desc: "Commission", qty: 1, rate: 40, dir: "Sale" },
+    { item_id: id("fuel"), desc: "Fuel we pay", qty: 1, rate: 2035, dir: "Purchase" },
+    { item_id: id("handling"), desc: "Favori we pay", qty: 1, rate: 1001, dir: "Purchase" },
+    { item_id: id("airport pax"), desc: "SOMCAS we pay", qty: 1, rate: 303, dir: "Purchase" },
+  ];
+}
+
+if (!PREVIEW.lines.length) PREVIEW.lines = suggestedPreviewLines(PREVIEW.deal);
+
+function previewCalc() {
+  let inc = 0, cost = 0;
+  PREVIEW.lines.forEach(l => {
+    const amt = money(Number(l.qty) * Number(l.rate));
+    if (l.dir === "Sale") inc += amt;
+    else cost += amt;
+  });
+  return { inc: money(inc), cost: money(cost), profit: money(inc - cost) };
+}
+
+function previewResultHtml() {
+  const t = previewCalc();
+  const tone = t.profit >= 0 ? "var(--green)" : "var(--red)";
+  return `
+    <div class="grid3">
+      <div class="card" style="padding:14px"><div class="muted" style="font-size:11px">Would-be income</div><div class="display" style="font-size:22px">${usd(t.inc)}</div></div>
+      <div class="card" style="padding:14px"><div class="muted" style="font-size:11px">Would-be costs</div><div class="display" style="font-size:22px">${usd(t.cost)}</div></div>
+      <div class="card" style="padding:14px"><div class="muted" style="font-size:11px">Profit / loss</div><div class="display" style="font-size:22px;color:${tone}">${usd(t.profit)}</div></div>
+    </div>
+    <p class="muted" style="margin:10px 0 0;font-size:12px">Same math as a real flight: sum of lines. Sale = income. Purchase = cost. Does not post papers.</p>
+  `;
+}
+
+function renderPreviewLines() {
+  const wrap = $("pvLines");
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <table class="lines-ed">
+      <thead><tr><th>Item</th><th>Description</th><th>Qty</th><th>Rate</th><th>Side</th><th class="right">Amount</th><th></th></tr></thead>
+      <tbody>
+        ${PREVIEW.lines.map((l, i) => `<tr>
+          <td><select data-pvline="item_id" data-i="${i}">${itemOptions(l.item_id, l.dir)}</select></td>
+          <td><input data-pvline="desc" data-i="${i}" type="text" value="${esc(l.desc)}" /></td>
+          <td><input data-pvline="qty" data-i="${i}" type="number" step="0.01" value="${l.qty}" style="width:80px" /></td>
+          <td><input data-pvline="rate" data-i="${i}" type="number" step="0.01" value="${l.rate}" style="width:90px" /></td>
+          <td><select data-pvline="dir" data-i="${i}">
+            <option value="Sale" ${l.dir === "Sale" ? "selected" : ""}>We send</option>
+            <option value="Purchase" ${l.dir === "Purchase" ? "selected" : ""}>We pay</option>
+          </select></td>
+          <td class="right mono" data-pvamt="${i}">${usd(money(l.qty * l.rate))}</td>
+          <td><button class="btn btn-danger" data-act="pv-drop-line" data-i="${i}" type="button">×</button></td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:8px">
+      <button class="btn btn-ghost" data-act="pv-add-line" type="button">Add line</button>
+    </div>
+  `;
+  wrap.querySelectorAll("[data-pvline]").forEach(el => {
+    el.oninput = el.onchange = () => {
+      const i = Number(el.dataset.i);
+      const k = el.dataset.pvline;
+      PREVIEW.lines[i][k] = k === "qty" || k === "rate" || k === "item_id" ? Number(el.value) : el.value;
+      if (k === "dir" || k === "item_id") {
+        renderPreviewLines();
+        const box = $("pvResult");
+        if (box) box.innerHTML = previewResultHtml();
+        refreshPreviewSheet();
+        return;
+      }
+      const l = PREVIEW.lines[i];
+      const amt = document.querySelector(`[data-pvamt="${i}"]`);
+      if (amt) amt.textContent = usd(money(l.qty * l.rate));
+      const box = $("pvResult");
+      if (box) box.innerHTML = previewResultHtml();
+      refreshPreviewSheet();
+    };
+  });
+}
+
+function bindPreview() {
+  $("page").querySelectorAll("[data-pv]").forEach(el => {
+    el.oninput = el.onchange = () => {
+      const k = el.dataset.pv;
+      PREVIEW[k] = el.value;
+      if (k === "deal") {
+        PREVIEW.lines = suggestedPreviewLines(PREVIEW.deal);
+        render();
+        return;
+      }
+      refreshPreviewSheet();
+    };
+  });
+  renderPreviewLines();
+  refreshPreviewSheet();
+}
+
+function sheetLineRows(lines) {
+  return lines.map((l, i) => {
+    const name = l.item_name || itemOfLine(l)?.name || l.desc || "—";
+    const note = [
+      l.desc && l.desc !== name ? l.desc : "",
+      l.pax ? `Pax ${l.pax}` : "",
+      l.source ? `Rolled from ${byId(DB.invoices, l.source)?.no || l.source}` : "",
+    ].filter(Boolean).join(" · ");
     return `<tr>
-      <td style="text-align:center">${i+1}</td>
-      <td><strong>${it.desc || ''}</strong></td>
-      <td style="text-align:center">${it.qty || ''}</td>
-      <td style="text-align:right">${it.rate ? '$' + parseFloat(it.rate).toLocaleString() : ''}</td>
-      <td style="text-align:right;font-weight:700">${amtStr}</td>
+      <td class="muted">${i + 1}</td>
+      <td>${esc(name)}${note ? `<div class="muted" style="font-size:11px;margin-top:2px">${esc(note)}</div>` : ""}</td>
+      <td class="right mono">${l.qty}</td>
+      <td class="right mono">${usd(l.rate)}</td>
+      <td class="right mono">${usd(lineAmt(l))}</td>
     </tr>`;
-  }).join('');
+  }).join("");
+}
 
-  const totalStr = '$' + total.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
-
-  document.getElementById('invoice').innerHTML = `
-    <div style="position:relative;overflow:hidden">
-      <div class="inv-corner"></div>
-      <div class="inv-watermark"></div>
-
-      <div class="inv-top">
-        <div class="inv-logo-area">
-          <div class="inv-logo">
-            <div class="inv-logo-text">
-              <div class="brand">RAYAAN AIR</div>
-              <div class="tagline">The Skies Of Somalia</div>
+function sheetHtml(p) {
+  const co = DB.company || {};
+  const banks = (p.banks || "").trim();
+  const sections = p.sections || [];
+  const body = sections.map(sec => `
+    ${sec.heading ? `<tr><td class="sheet-sec" colspan="5">${esc(sec.heading)}</td></tr>` : ""}
+    ${sheetLineRows(sec.lines)}
+  `).join("");
+  const totals = (p.totals || []).map(t =>
+    `<div class="${t.grand ? "grand" : "row-t"}"><span>${esc(t.label)}</span><span class="mono">${esc(t.value)}</span></div>`
+  ).join("");
+  return `
+    <div class="sheet">
+      <div class="sheet-accent"></div>
+      <div class="sheet-body">
+        ${p.badge ? `<div class="sheet-badge">${esc(p.badge)}</div>` : ""}
+        <div class="sheet-head">
+          <div class="sheet-brand">
+            <img class="sheet-logo" src="${esc((co.logo_ref || "").trim() || LOGO_URL)}" alt="${esc(co.name || "Rayaan Air Cargo")}" />
+            <div>
+              <div class="sheet-co">${esc(p.fromName || co.name || "Rayaan")}</div>
+              <div class="sheet-co-meta">${esc(p.fromMeta || "")}</div>
             </div>
           </div>
+          <div class="sheet-doc">
+            <div class="sheet-kicker">${esc(p.kicker || "Invoice")}</div>
+            <div class="sheet-no mono">${esc(p.number || "")}</div>
+            <div class="sheet-dates">${esc(p.dates || "")}</div>
+          </div>
         </div>
-      </div>
-
-      <div class="inv-title-block">
-        <span style="font-size:22px;font-weight:700;letter-spacing:2px">INVOICE</span>
-        <span class="inv-no-display">RA - ${invNo || '___'}</span>
-      </div>
-
-      <table class="inv-meta-table">
-        <tr>
-          <td>From</td><td>Rayaan Air</td>
-          <td>Date Issue</td><td>${issueDate}</td>
-        </tr>
-        <tr>
-          <td>Bill To</td><td><strong>${billTo}</strong></td>
-          <td>Route</td><td><strong>${route}</strong></td>
-        </tr>
-        <tr>
-          <td>Flight Date</td><td><strong>${flightDate}</strong></td>
-          <td></td><td></td>
-        </tr>
-      </table>
-
-      <table class="inv-items-table">
-        <thead>
-          <tr>
-            <th style="width:40px">No</th>
-            <th>Description</th>
-            <th style="width:80px;text-align:center">Quantity</th>
-            <th style="width:120px;text-align:right">Rate (USD)</th>
-            <th style="width:120px">Amount (USD)</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-        <tfoot>
-          <tr class="inv-total-row">
-            <td colspan="4" style="text-align:right;font-weight:700">Total Balance</td>
-            <td style="text-align:right;font-weight:700;font-size:16px">${totalStr}</td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <div class="inv-footer">
-        <div class="inv-payment">
-          <h4>Payment Method</h4>
-          <p><strong>Bank: SALAAM BANK</strong><br>
-          Account Name: Rayaan Air &amp; Cargo Sales<br>
-          Account Number: <strong>38496121</strong><br><br>
-          <strong>IBS BANK</strong><br>
-          Account Name: Rayaan Air &amp; Cargo<br>
-          Account Number: <strong>0209384308840014</strong></p>
+        <div class="sheet-parties">
+          <div class="sheet-box"><span class="sheet-label">From</span><b>${esc(p.fromName || "")}</b><div class="muted" style="font-size:12px;margin-top:4px">${esc(p.fromMeta || "")}</div></div>
+          <div class="sheet-box"><span class="sheet-label">${esc(p.toLabel || "Bill to")}</span><b>${esc(p.toName || "")}</b><div class="muted" style="font-size:12px;margin-top:4px">${esc(p.toMeta || "")}</div></div>
         </div>
-      
+        ${p.flightLine ? `<div class="sheet-flight">${p.flightLine}</div>` : ""}
+        <table class="sheet-lines">
+          <thead><tr><th style="width:40px">No.</th><th>Description</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr></thead>
+          <tbody>${body || `<tr><td colspan="5" class="muted">No lines</td></tr>`}</tbody>
+        </table>
+        <div class="sheet-foot">
+          <div class="sheet-banks">${banks ? `<b>Payment</b>${esc(banks).replace(/ · /g, "<br>")}` : (p.sideNote || "")}</div>
+          <div class="sheet-totals">${totals}</div>
+        </div>
+        ${p.notes ? `<div class="sheet-note">${esc(p.notes)}</div>` : ""}
       </div>
+    </div>`;
+}
 
-      <div class="inv-contact">
-        Banadir, Mogdishu, Somalia &nbsp;|&nbsp; +252613363634 &nbsp;|&nbsp; rayaanair@gmail.com
+function invoiceSheetHtml(inv) {
+  const f = flightOf(inv.flight);
+  const co = DB.company || {};
+  const us = inv.dir === "Sale";
+  const fromName = us ? co.name : partyName(inv.party);
+  const toName = us ? partyName(inv.party) : co.name;
+  const fromMeta = us
+    ? [co.address, co.phone, co.email].filter(Boolean).join(" · ")
+    : "Supplier / other airline";
+  const toMeta = us ? "" : [co.address, co.phone].filter(Boolean).join(" · ");
+  const total = invSub(inv);
+  const kicker = us ? (inv.kind === "CharterPax" ? "Charter Pax" : "Invoice") : (inv.kind === "CharterPax" ? "Charter Pax bill" : "Bill");
+  return sheetHtml({
+    kicker,
+    number: inv.their || inv.no,
+    dates: [inv.issue_date || f.date, inv.due_date ? `Due ${inv.due_date}` : ""].filter(Boolean).join(" · "),
+    fromName,
+    fromMeta,
+    toName,
+    toMeta,
+    toLabel: us ? "Bill to" : "Bill to (us)",
+    flightLine: `${esc(f.route)} · ${esc(tailOf(f))} · our ${esc(inv.no)}${inv.supporting ? " · supporting copy" : ""}`,
+    sections: [{ lines: inv.lines }],
+    banks: us ? bankLines() : "",
+    sideNote: us ? "" : "Amount we owe — not a sales invoice.",
+    notes: inv.notes || "",
+    totals: [
+      { label: "Subtotal", value: usd(inv.sub_total) },
+      ...(inv.discount ? [{ label: "Discount", value: usd(inv.discount) }] : []),
+      { label: "Total", value: usd(total), grand: true },
+      { label: "Paid", value: usd(inv.amount_paid) },
+      { label: "Balance", value: usd(inv.balance_due) },
+    ],
+  });
+}
+
+function previewSheetHtml() {
+  const p = PREVIEW;
+  const co = DB.company || {};
+  const t = previewCalc();
+  const sales = p.lines.filter(l => l.dir === "Sale");
+  const buys = p.lines.filter(l => l.dir !== "Sale");
+  const sections = [];
+  if (sales.length) sections.push({ heading: "We would send (income)", lines: sales });
+  if (buys.length) sections.push({ heading: "We would pay (cost)", lines: buys });
+  const kind = KINDS[p.deal]?.label || p.deal;
+  return sheetHtml({
+    badge: "Simulation — papers not filed",
+    kicker: "Trip preview",
+    number: kind,
+    dates: p.date || "",
+    fromName: co.name,
+    fromMeta: [co.address, co.phone].filter(Boolean).join(" · "),
+    toName: p.deal === "Pax" ? "Agencies / our seats" : p.deal === "CharterIn" ? "Their airline + our agencies" : "Charterer",
+    toMeta: p.route || "",
+    toLabel: "Trip",
+    flightLine: `${esc(p.route || "—")} · ${esc(kind)} · ${esc(p.date || "")}`,
+    sections,
+    banks: bankLines(),
+    notes: "Dummy lines only. Create the flight, then file each PDF as it arrives.",
+    totals: [
+      { label: "Income", value: usd(t.inc) },
+      { label: "Costs", value: usd(t.cost) },
+      { label: t.profit >= 0 ? "Profit" : "Loss", value: usd(t.profit), grand: true },
+    ],
+  });
+}
+
+function refreshPreviewSheet() {
+  const el = $("printSheet");
+  if (el && UI.tab === "preview") el.innerHTML = previewSheetHtml();
+}
+
+function pagePreview() {
+  const p = PREVIEW;
+  return `
+    <div class="no-print">
+    <h1 class="display" style="margin:0 0 6px;font-size:26px">Preview / simulate</h1>
+    <p class="muted" style="margin:0 0 16px;max-width:680px">
+      Dummy <b>lines</b> for a trip that is not agreed yet. Kind only loads a starting set — add, delete, or change qty × rate.
+      Totals are the same as filing papers. Nothing is stored until you create the flight.
+    </p>
+    <div class="card" style="padding:16px;margin-bottom:16px">
+      <div class="form-grid">
+        <label class="f">Kind
+          <select data-pv="deal">
+            <option value="Pax" ${p.deal === "Pax" ? "selected" : ""}>Pax — our plane</option>
+            <option value="CharterIn" ${p.deal === "CharterIn" ? "selected" : ""}>Charter in — we rent theirs</option>
+            <option value="CharterOut" ${p.deal === "CharterOut" ? "selected" : ""}>Charter out — they rent ours</option>
+          </select>
+        </label>
+        <label class="f">Date<input data-pv="date" type="date" value="${esc(p.date)}" /></label>
+        <label class="f">Route<input data-pv="route" type="text" value="${esc(p.route)}" /></label>
+      </div>
+      <div id="pvLines" style="margin-top:14px"></div>
+    </div>
+    <div id="pvResult">${previewResultHtml()}</div>
+    <div class="row" style="margin-top:16px;margin-bottom:20px">
+      <button class="btn btn-primary" data-act="preview-create">Create this flight (papers later)</button>
+      <button class="btn btn-accent" data-act="print-sheet" data-title="Rayaan trip preview">Print / Save as PDF</button>
+      <span class="muted" style="font-size:12px">Empty flight — file PDFs when they arrive. Dummy lines are not posted.</span>
+    </div>
+    </div>
+    <div class="sheet-wrap" id="printSheet">${previewSheetHtml()}</div>
+  `;
+}
+
+function pageFlights() {
+  const rows = DB.flights.map(f => {
+    const pax = ourSeats(f) ? headsFromPapers(f.id) : "—";
+    const profit = flightInc(f) - flightCost(f);
+    return `<tr>
+      <td>${esc(f.date)}</td>
+      <td>${esc(f.route)}<div class="muted" style="font-size:11px">${esc(tailOf(f))}</div></td>
+      <td>${chipDeal(f.deal)}</td>
+      <td>${f.lease ? esc(partyName(f.lease)) : "—"}</td>
+      <td>${pax}</td>
+      <td class="right mono">${usd(flightInc(f))}</td>
+      <td class="right mono">${usd(flightCost(f))}</td>
+      <td class="right mono">${usd(profit)}</td>
+      <td class="row" style="justify-content:flex-end">
+        <button class="btn btn-ghost" data-act="open-flight" data-id="${f.id}">Open</button>
+        <button class="btn btn-ghost" data-act="edit-flight" data-id="${f.id}">Edit</button>
+        <button class="btn btn-danger" data-act="del-flight" data-id="${f.id}">Delete</button>
+      </td>
+    </tr>`;
+  }).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div>
+        <h1 class="display" style="margin:0 0 6px;font-size:26px">Flights</h1>
+        <p class="muted" style="margin:0">Create the flight first. File papers as PDFs arrive. Profit skips supporting copies.</p>
+      </div>
+      <button class="btn btn-primary" data-act="new-flight">New flight</button>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr>
+          <th>Date</th><th>Route</th><th>Kind</th><th>Other airline</th><th>Heads</th>
+          <th class="right">Income</th><th class="right">Costs</th><th class="right">Profit</th><th></th>
+        </tr></thead>
+        <tbody>${rows || `<tr><td colspan="9" class="muted">No flights</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pageFlight() {
+  const f = flightOf(UI.flightId);
+  if (!f) return `<p class="muted">Flight gone.</p><button class="btn btn-ghost" data-act="tab" data-id="flights">Back</button>`;
+  const papers = papersOn(f.id, true);
+  const inc = flightInc(f), cost = flightCost(f);
+  const rows = papers.map(inv => `<tr class="${inv.voided ? "dim" : ""}">
+    <td class="mono">${esc(inv.no)}</td>
+    <td>${chipDir(inv.dir)}${inv.supporting ? ` <span class="chip chip-sup">support</span>` : ""}${inv.voided ? ` <span class="chip chip-void">void</span>` : ""}</td>
+    <td>${esc(inv.kind)}</td>
+    <td>${esc(partyName(inv.party))}</td>
+    <td class="right mono">${usd(invSub(inv))}</td>
+    <td>${esc(inv.status)}${inv.amount_paid ? `<div class="muted" style="font-size:11px">paid ${usd(inv.amount_paid)}</div>` : ""}</td>
+    <td class="row">
+      <button class="btn btn-ghost" data-act="open-paper" data-id="${inv.id}">Preview</button>
+      ${inv.voided ? "" : `<button class="btn btn-ghost" data-act="edit-paper" data-id="${inv.id}">Edit</button>
+      <button class="btn btn-danger" data-act="void-paper" data-id="${inv.id}">Void</button>`}
+    </td>
+  </tr>`).join("");
+  return `
+    <button class="btn btn-ghost" data-act="tab" data-id="flights" style="margin-bottom:12px">← Flights</button>
+    <div class="row" style="margin-bottom:8px">
+      ${chipDeal(f.deal)}
+      <h1 class="display" style="margin:0;font-size:26px">${esc(f.route)}</h1>
+      <button class="btn btn-ghost" data-act="edit-flight" data-id="${f.id}">Edit</button>
+    </div>
+    <p class="muted" style="margin:0 0 16px">${esc(f.date)} · ${esc(tailOf(f))} · ${KINDS[f.deal].meaning}</p>
+    ${f.notes ? `<div class="callout" style="margin-bottom:16px">${esc(f.notes)}</div>` : ""}
+    <div class="grid3" style="margin-bottom:16px">
+      <div class="card" style="padding:14px"><div class="muted" style="font-size:11px">Income</div><div class="display" style="font-size:22px">${usd(inc)}</div></div>
+      <div class="card" style="padding:14px"><div class="muted" style="font-size:11px">Costs we owe</div><div class="display" style="font-size:22px">${usd(cost)}</div></div>
+      <div class="card" style="padding:14px"><div class="muted" style="font-size:11px">Profit</div><div class="display" style="font-size:22px">${usd(inc - cost)}</div></div>
+    </div>
+    ${ourSeats(f) ? `<div class="card" style="padding:14px;margin-bottom:16px;font-size:13px">
+      From agency papers: ${headsFromPapers(f.id)}
+      <span class="muted"> — adult / child / infant / FOC qtys on those invoices. Bags and cargo are money lines.</span>
+    </div>` : `<div class="card" style="padding:14px;margin-bottom:16px;font-size:13px;color:var(--muted)">
+      Charter out — no agency invoices. File the Charter Pax we send, plus any supplier bills we still owe.
+    </div>`}
+    ${f.deal !== "Pax" && f.hours ? `<p class="muted" style="margin:0 0 12px;font-size:13px">Hours ${f.hours} × ${usd(f.hourRate)} · Perdiem ${usd(f.perdiem)}</p>` : ""}
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div style="font-weight:600;font-size:13px">Papers on this flight</div>
+      <button class="btn btn-primary" data-act="new-paper" data-flight="${f.id}">Add paper</button>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Number</th><th>Direction</th><th>Kind</th><th>Party</th><th class="right">Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="7" class="muted">No papers yet</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pagePapers() {
+  const rows = DB.invoices.filter(i => UI.showVoid || !i.voided).map(inv => {
+    const f = flightOf(inv.flight);
+    return `<tr class="${inv.voided ? "dim" : ""}">
+      <td class="mono">${esc(inv.no)}</td>
+      <td>${chipDir(inv.dir)}${inv.supporting ? ` <span class="chip chip-sup">support</span>` : ""}${inv.voided ? ` <span class="chip chip-void">void</span>` : ""}</td>
+      <td>${esc(inv.kind)}</td>
+      <td>${esc(partyName(inv.party))}</td>
+      <td>${f ? esc(f.route) + " " + chipDeal(f.deal) : "—"}</td>
+      <td class="right mono">${usd(invSub(inv))}</td>
+      <td>${esc(inv.status)}</td>
+      <td class="row">
+        <button class="btn btn-ghost" data-act="open-paper" data-id="${inv.id}">Preview</button>
+        ${inv.voided ? `<button class="btn btn-ghost" data-act="unvoid-paper" data-id="${inv.id}">Restore</button>` : `<button class="btn btn-ghost" data-act="edit-paper" data-id="${inv.id}">Edit</button>
+        <button class="btn btn-danger" data-act="void-paper" data-id="${inv.id}">Void</button>`}
+      </td>
+    </tr>`;
+  }).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <h1 class="display" style="margin:0;font-size:26px">All papers</h1>
+      <div class="row">
+        <label class="muted" style="font-size:12px;font-weight:500"><input type="checkbox" data-act="toggle-void" ${UI.showVoid ? "checked" : ""} /> Show voided</label>
+        <button class="btn btn-primary" data-act="new-paper">New paper</button>
+      </div>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Number</th><th>Direction</th><th>Kind</th><th>Party</th><th>Flight</th><th class="right">Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="8" class="muted">None</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pagePaper() {
+  const inv = byId(DB.invoices, UI.paperId);
+  if (!inv) return `<p class="muted">Paper gone.</p>`;
+  const f = flightOf(inv.flight);
+  const pays = invPays(inv.id);
+  const payRows = pays.map(p => `<tr class="${p.voided ? "dim" : ""}">
+    <td class="mono">${esc(p.no)}</td>
+    <td>${esc(String(p.date).slice(0, 10))}</td>
+    <td class="right mono">${usd(p.amount)}</td>
+    <td>${esc(p.notes || "")}${p.voided ? ` <span class="chip chip-void">void</span>` : ""}</td>
+    <td>${p.voided ? "" : `<button class="btn btn-danger" data-act="void-pay" data-id="${p.id}">Void</button>`}</td>
+  </tr>`).join("");
+  return `
+    <div class="no-print">
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn btn-ghost" data-act="open-flight" data-id="${f.id}">← ${esc(f.route)}</button>
+      <button class="btn btn-accent" data-act="print-sheet" data-title="${esc(inv.their || inv.no)}">Print / Save as PDF</button>
+      ${inv.voided ? `<button class="btn btn-ghost" data-act="unvoid-paper" data-id="${inv.id}">Restore</button>` : `<button class="btn btn-ghost" data-act="edit-paper" data-id="${inv.id}">Edit</button>
+      <button class="btn btn-ghost" data-act="new-pay" data-invoice="${inv.id}">Record payment</button>
+      <button class="btn btn-danger" data-act="void-paper" data-id="${inv.id}">Void</button>`}
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      ${chipDir(inv.dir)} ${chipDeal(f.deal)}
+      <span class="chip">${esc(inv.kind)}</span>
+      ${inv.supporting ? `<span class="chip chip-sup">support — not in profit costs</span>` : ""}
+      ${inv.voided ? `<span class="chip chip-void">void · ${esc(inv.void_reason || "")}</span>` : ""}
+    </div>
+    </div>
+    <div class="sheet-wrap" id="printSheet">${invoiceSheetHtml(inv)}</div>
+    <div class="no-print" style="max-width:800px;margin:20px auto 0">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div style="font-weight:600;font-size:13px">Documents</div>
+        ${inv.voided ? "" : `<button class="btn btn-ghost" data-act="new-doc" data-invoice="${inv.id}">Add scan / PDF</button>`}
+      </div>
+      <div class="card" style="overflow:auto;margin-bottom:16px">
+        <table>
+          <thead><tr><th>File</th><th>Ref</th><th>Notes</th><th></th></tr></thead>
+          <tbody>${docsOn(inv.id).map(d => `<tr>
+            <td>${esc(d.file_name)}</td>
+            <td class="mono" style="font-size:11px">${esc(d.file_ref)}</td>
+            <td class="muted">${esc(d.notes || "")}</td>
+            <td class="row">
+              <button class="btn btn-ghost" data-act="open-doc" data-id="${d.id}">Open</button>
+              ${inv.voided ? "" : `<button class="btn btn-danger" data-act="del-doc" data-id="${d.id}">Remove</button>`}
+            </td>
+          </tr>`).join("") || `<tr><td colspan="4" class="muted">No scans on this paper</td></tr>`}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="no-print" style="max-width:800px;margin:20px auto 0">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div style="font-weight:600;font-size:13px">Payments</div>
+        ${inv.voided ? "" : `<button class="btn btn-ghost" data-act="new-pay" data-invoice="${inv.id}">Record payment</button>`}
+      </div>
+      <div class="card" style="overflow:auto">
+        <table>
+          <thead><tr><th>Number</th><th>Date</th><th class="right">Amount</th><th>Notes</th><th></th></tr></thead>
+          <tbody>${payRows || `<tr><td colspan="5" class="muted">None</td></tr>`}</tbody>
+        </table>
       </div>
     </div>
   `;
 }
 
-document.getElementById('f-issuedate').value = today();
-document.getElementById('f-flightdate').value = today();
-renderForm();
+function sumWhere(pred, itemPred) {
+  let t = 0;
+  DB.invoices.filter(i => !i.voided && pred(i)).forEach(inv => {
+    inv.lines.forEach(l => {
+      if (!itemPred || itemPred(l)) t += lineAmt(l);
+    });
+    if (!itemPred && inv.discount) t -= inv.discount;
+  });
+  return Math.round(t * 100) / 100;
+}
+
+function pageCompare() {
+  const rows = [
+    ["Agency tickets (A/C/I) — Pax and Charter in", "PAX INCOME", "40000 Pax-income",
+      sumWhere(i => i.kind === "Agency" && i.dir === "Sale", l => lineKind(l) === "Ticket" && l.pax !== "FOC")],
+    ["Baggage", "BAGGAGE ($)", "40400 Extra Baggage",
+      sumWhere(i => i.kind === "Agency", l => lineName(l).includes("baggage"))],
+    ["Cargo", "CARGO", "ask accountant",
+      sumWhere(i => i.kind === "Agency", l => lineName(l).includes("cargo"))],
+    ["Commission", "COMM ($)", "ask accountant",
+      sumWhere(i => i.kind === "Agency", l => lineName(l).includes("commission"))],
+    ["Charter Pax we sent", "CHARTER ($)", "40100 Charter Flight Income",
+      sumWhere(i => i.dir === "Sale" && i.kind === "CharterPax" && payable(i))],
+    ["Charter Pax we received", "(cost)", "417002 Charter pax",
+      sumWhere(i => i.dir === "Purchase" && i.kind === "CharterPax" && payable(i))],
+    ["Fuel we owe (any envelope)", "FUEL PRICE", "41200 Fuel",
+      sumWhere(i => i.dir === "Purchase" && payable(i), l => lineName(l).includes("fuel"))],
+    ["Handler bills we owe (not support)", "HANDLING", "41300 Handling",
+      sumWhere(i => i.kind === "Supplier" && i.party === 5 && payable(i))],
+    ["SOMCAS / airport we owe", "MGQ TAX", "41500 / 41701 Maliyada",
+      sumWhere(i => i.party === 6 && payable(i))],
+  ];
+  const body = rows.map(r => `<tr>
+    <td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="mono">${esc(r[2])}</td>
+    <td class="right mono">${usd(r[3])}</td>
+  </tr>`).join("");
+  const income = rows.slice(0, 5).reduce((a, r) => a + r[3], 0);
+  const cost = rows.slice(5).reduce((a, r) => a + r[3], 0);
+  return `
+    <h1 class="display" style="margin:0 0 8px;font-size:26px">Month-end compare</h1>
+    <p class="muted" style="margin:0 0 16px;max-width:680px">
+      App totals from payable papers. Supporting Favori copies are skipped so $1,046 is not counted twice.
+      Office rent / wages stay in QB only.
+    </p>
+    <div class="card" style="overflow:hidden;margin-bottom:16px">
+      <table>
+        <thead><tr><th>App bucket</th><th>Spreadsheet</th><th>QuickBooks</th><th class="right">This demo</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+    <div class="grid3">
+      <div class="card" style="padding:16px">
+        <div class="muted" style="font-size:11px">Flight income</div>
+        <div class="display" style="font-size:22px">${usd(income)}</div>
+      </div>
+      <div class="card" style="padding:16px">
+        <div class="muted" style="font-size:11px">Flight costs we owe</div>
+        <div class="display" style="font-size:22px">${usd(cost)}</div>
+      </div>
+      <div class="card" style="padding:16px">
+        <div class="muted" style="font-size:11px">Open: QB 40500</div>
+        <div style="font-size:13px;margin-top:6px">Until they say otherwise, “we bill another airline” = Charter out (40100).</div>
+      </div>
+    </div>
+  `;
+}
+
+function hats(p) {
+  return [p.is_agency && "Agency", p.is_customer && "Customer", p.is_supplier && "Supplier"].filter(Boolean).join(" · ");
+}
+
+function pageParties() {
+  const rows = DB.parties.map(p => `<tr class="${p.is_active ? "" : "dim"}">
+    <td>${esc(p.name)}${p.is_active ? "" : ` <span class="chip chip-off">inactive</span>`}<div class="muted" style="font-size:11px">${esc(p.phone || "")} ${esc(p.email || "")}</div></td>
+    <td class="muted">${esc(hats(p))}</td>
+    <td class="row">
+      <button class="btn btn-ghost" data-act="edit-party" data-id="${p.id}">Edit</button>
+      <button class="btn btn-danger" data-act="del-party" data-id="${p.id}">Delete</button>
+    </td>
+  </tr>`).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div>
+        <h1 class="display" style="margin:0 0 4px;font-size:26px">Parties</h1>
+        <p class="muted" style="margin:0">Agency / customer / supplier hats. Inactive rows stay out of pickers.</p>
+      </div>
+      <button class="btn btn-primary" data-act="new-party">New party</button>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <table>
+        <thead><tr><th>Name</th><th>Hats</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pageItems() {
+  const rows = DB.items.map(it => `<tr class="${it.is_active ? "" : "dim"}">
+    <td>${esc(it.name)}${it.is_system ? `<div class="muted" style="font-size:10px">system</div>` : ""}</td>
+    <td>${esc(it.kind)}</td>
+    <td class="muted">${esc(it.unit)}</td>
+    <td>${it.can_sell ? "sell" : "—"}</td>
+    <td>${it.can_buy ? "buy" : "—"}</td>
+    <td class="row">
+      <button class="btn btn-ghost" data-act="edit-item" data-id="${it.id}">Edit</button>
+      ${it.is_system ? "" : `<button class="btn btn-danger" data-act="del-item" data-id="${it.id}">Delete</button>`}
+    </td>
+  </tr>`).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div>
+        <h1 class="display" style="margin:0 0 4px;font-size:26px">Items</h1>
+        <p class="muted" style="margin:0">Priceless. Pick by name. Kind is Ticket (Pax dropdown), Airport (Favori / SOMCAS / landing), or Other (hours, fuel, bags…).</p>
+      </div>
+      <button class="btn btn-primary" data-act="new-item">New item</button>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Name</th><th>Kind</th><th>Unit</th><th>On sales</th><th>On purchases</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pageAircraft() {
+  const rows = DB.aircraft.map(a => `<tr class="${a.is_active ? "" : "dim"}">
+    <td class="mono">${esc(a.registration)}</td>
+    <td>${esc(a.name || "")}</td>
+    <td>${a.is_active ? "active" : "inactive"}</td>
+    <td class="row">
+      <button class="btn btn-ghost" data-act="edit-ac" data-id="${a.id}">Edit</button>
+      <button class="btn btn-danger" data-act="del-ac" data-id="${a.id}">Delete</button>
+    </td>
+  </tr>`).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div>
+        <h1 class="display" style="margin:0 0 4px;font-size:26px">Aircraft</h1>
+        <p class="muted" style="margin:0">Tails. Flights pick <span class="mono">aircraft_id</span> from here.</p>
+      </div>
+      <button class="btn btn-primary" data-act="new-ac">New aircraft</button>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <table>
+        <thead><tr><th>Registration</th><th>Name</th><th></th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pageCompany() {
+  const c = DB.company;
+  return `
+    <h1 class="display" style="margin:0 0 8px;font-size:26px">Company</h1>
+    <p class="muted" style="margin:0 0 16px">Singleton letterhead + currency. One row. Shows on sales PDFs.</p>
+    <div class="card" style="padding:16px">
+      <div class="form-grid">
+        <label class="f">Name<input id="coName" type="text" value="${esc(c.name)}" /></label>
+        <label class="f">Email<input id="coEmail" type="email" value="${esc(c.email)}" /></label>
+        <label class="f">Phone<input id="coPhone" type="tel" value="${esc(c.phone)}" /></label>
+        <label class="f">Phone 2<input id="coPhone2" type="tel" value="${esc(c.phone2)}" /></label>
+        <label class="f">Currency code<input id="coCur" type="text" maxlength="3" value="${esc(c.currency_code)}" /></label>
+        <label class="f">Currency symbol<input id="coSym" type="text" value="${esc(c.currency_symbol)}" /></label>
+        <label class="f">Logo path<input id="coLogo" type="text" value="${esc(c.logo_ref)}" placeholder="media/logo.png" /></label>
+        <label class="f" style="grid-column:1/-1">Address<textarea id="coAddr" rows="2">${esc(c.address)}</textarea></label>
+      </div>
+      <button class="btn btn-primary" data-act="save-company" style="margin-top:14px">Save</button>
+    </div>
+  `;
+}
+
+function pageBanks() {
+  const rows = DB.bank_accounts.map(b => `<tr class="${b.is_active ? "" : "dim"}">
+    <td>${esc(b.label)}</td>
+    <td>${esc(b.bank_name)}</td>
+    <td>${esc(b.account_name || "")}</td>
+    <td class="mono">${esc(b.account_number)}</td>
+    <td>${b.sort_order}</td>
+    <td class="row">
+      <button class="btn btn-ghost" data-act="edit-bank" data-id="${b.id}">Edit</button>
+      <button class="btn btn-danger" data-act="del-bank" data-id="${b.id}">Delete</button>
+    </td>
+  </tr>`).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div>
+        <h1 class="display" style="margin:0 0 4px;font-size:26px">Bank accounts</h1>
+        <p class="muted" style="margin:0">Printed on sales PDFs. Not the books — QuickBooks still holds the cash.</p>
+      </div>
+      <button class="btn btn-primary" data-act="new-bank">New account</button>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Label</th><th>Bank</th><th>Account name</th><th>Number</th><th>Order</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pageUsers() {
+  const rows = DB.users.map(u => `<tr class="${u.is_active ? "" : "dim"}">
+    <td>${esc(u.full_name)}${u.id === DB.sessionUserId ? ` <span class="chip dir-sale">this login</span>` : ""}</td>
+    <td class="mono">${esc(u.username)}</td>
+    <td>${u.is_active ? "active" : "inactive"}</td>
+    <td class="muted" style="font-size:11px">${esc(String(u.created_at || "").slice(0, 10))}</td>
+    <td class="row">
+      ${u.is_active && u.id !== DB.sessionUserId ? `<button class="btn btn-ghost" data-act="switch-user" data-id="${u.id}">Use this login</button>` : ""}
+      <button class="btn btn-ghost" data-act="edit-user" data-id="${u.id}">Edit</button>
+    </td>
+  </tr>`).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div>
+        <h1 class="display" style="margin:0 0 4px;font-size:26px">Users</h1>
+        <p class="muted" style="margin:0">Thin login. is_active is the only gate. No session rows in the demo schema.</p>
+      </div>
+      <button class="btn btn-primary" data-act="new-user">New user</button>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Name</th><th>Username</th><th></th><th>Created</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function pagePayments() {
+  const rows = DB.payments.map(p => {
+    const inv = byId(DB.invoices, p.invoice_id);
+    return `<tr class="${p.voided ? "dim" : ""}">
+      <td class="mono">${esc(p.no)}</td>
+      <td>${esc(String(p.date).slice(0, 10))}</td>
+      <td class="mono">${esc(inv?.no || "")}</td>
+      <td class="right mono">${usd(p.amount)}</td>
+      <td>${esc(p.notes || "")}${p.voided ? ` <span class="chip chip-void">void</span>` : ""}</td>
+      <td class="row">
+        ${inv ? `<button class="btn btn-ghost" data-act="open-paper" data-id="${inv.id}">Paper</button>` : ""}
+        ${p.voided ? "" : `<button class="btn btn-danger" data-act="void-pay" data-id="${p.id}">Void</button>`}
+      </td>
+    </tr>`;
+  }).join("");
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div>
+        <h1 class="display" style="margin:0 0 4px;font-size:26px">Payments</h1>
+        <p class="muted" style="margin:0">One row per collect/pay. Paper status is derived from these. Void the payment — do not delete.</p>
+      </div>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Number</th><th>Date</th><th>Paper</th><th class="right">Amount</th><th>Notes</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="6" class="muted">None</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function airlineOptions(selected) {
+  return DB.parties.filter(p => (p.is_active && (p.is_customer || p.is_supplier)) || Number(selected) === p.id).map(p =>
+    `<option value="${p.id}" ${Number(selected) === p.id ? "selected" : ""}>${esc(p.name)}</option>`
+  ).join("");
+}
+function partyOptions(selected, kind, dir) {
+  let list = DB.parties.filter(p => p.is_active || Number(selected) === p.id);
+  if (kind === "Agency") list = list.filter(p => p.is_agency || Number(selected) === p.id);
+  else if (kind === "Supplier") list = list.filter(p => p.is_supplier || Number(selected) === p.id);
+  else if (kind === "CharterPax") list = list.filter(p => p.is_customer || p.is_supplier || Number(selected) === p.id);
+  return list.map(p =>
+    `<option value="${p.id}" ${Number(selected) === p.id ? "selected" : ""}>${esc(p.name)}</option>`
+  ).join("");
+}
+function flightOptions(selected) {
+  return DB.flights.map(f =>
+    `<option value="${f.id}" ${Number(selected) === f.id ? "selected" : ""}>${esc(f.date)} ${esc(f.route)} (${KINDS[f.deal].label})</option>`
+  ).join("");
+}
+function aircraftOptions(selected) {
+  return DB.aircraft.filter(a => a.is_active || Number(selected) === a.id).map(a =>
+    `<option value="${a.id}" ${Number(selected) === a.id ? "selected" : ""}>${esc(a.registration)}${a.name ? " · " + esc(a.name) : ""}</option>`
+  ).join("");
+}
+function itemOptions(selected, dir) {
+  const sid = Number(selected);
+  const want = dir === "Sale" ? it => it.can_sell : dir === "Purchase" ? it => it.can_buy : () => true;
+  let list = DB.items.filter(it => it.is_active && want(it));
+  if (sid && !list.some(it => it.id === sid)) {
+    const extra = byId(DB.items, sid);
+    if (extra) list = [extra, ...list];
+  }
+  return list.map(it =>
+    `<option value="${it.id}" ${it.id === sid ? "selected" : ""}>${esc(it.name)}</option>`
+  ).join("");
+}
+function sourceOptions(flightId, selfId, selected) {
+  const opts = DB.invoices.filter(i => i.flight === Number(flightId) && i.dir === "Purchase" && !i.voided && i.id !== Number(selfId));
+  return `<option value="">— rolled-from bill</option>` + opts.map(i =>
+    `<option value="${i.id}" ${Number(selected) === i.id ? "selected" : ""}>${esc(i.no)} ${esc(partyName(i.party))}</option>`
+  ).join("");
+}
+function comboOptions(flightId, selected) {
+  const f = flightOf(flightId);
+  const all = [
+    ["Sale:Agency", "We send · Agency (our seats)"],
+    ["Sale:CharterPax", "We send · Charter Pax"],
+    ["Purchase:CharterPax", "We pay · Charter Pax"],
+    ["Purchase:Supplier", "We pay · Supplier"],
+  ];
+  return all.filter(([v]) => !(f?.deal === "CharterOut" && v === "Sale:Agency")).map(([v, lab]) =>
+    `<option value="${v}" ${selected === v ? "selected" : ""}>${lab}</option>`
+  ).join("");
+}
+function paperDirKind() {
+  const v = $("pfCombo")?.value || "Sale:Agency";
+  const [dir, kind] = v.split(":");
+  return { dir, kind };
+}
+function defaultLine(dir, kind) {
+  let it;
+  if (dir === "Sale" && kind === "Agency") it = itemByName("adult ticket");
+  else if (kind === "CharterPax" || dir === "Sale") it = itemByName("block hours");
+  else it = itemByName("handling");
+  it = it || DB.items.find(i => dir === "Sale" ? i.can_sell : i.can_buy);
+  return {
+    item_id: it.id, item_name: it.name,
+    desc: it.name, qty: 1, rate: 0, discount: 0,
+    pax: isHeadItem(it) ? defaultPaxFor(it) : null, source: null,
+  };
+}
+
+const KIND_HINT = {
+  Pax: "Our plane. Date, route, tail. Tickets live on agency papers — not on this form.",
+  CharterIn: "Their plane. Other airline + Hours / Perdiem. Tickets still live on agency papers if we sold seats.",
+  CharterOut: "They rented us. Other airline + Hours / Perdiem. No ticket heads.",
+};
+
+function syncFlightKind() {
+  const d = $("ffDeal")?.value;
+  if (!d) return;
+  document.querySelectorAll(".ff-charter").forEach(el => { el.style.display = d === "Pax" ? "none" : ""; });
+  const hint = $("ffHint");
+  if (hint) hint.textContent = KIND_HINT[d] || "";
+}
+
+function flightFormHtml(f) {
+  const isNew = !f.id;
+  return `
+    <p id="ffHint" class="muted" style="margin:0 0 12px;font-size:12px">${esc(KIND_HINT[f.deal || "Pax"])}</p>
+    <div class="form-grid" style="font-size:13px">
+      <label class="f">Date<input id="ffDate" type="date" value="${esc(f.date || "2026-08-15")}" /></label>
+      <label class="f">Route<input id="ffRoute" type="text" value="${esc(f.route || "")}" placeholder="MGQ–LUQ" /></label>
+      <label class="f">Tail
+        <select id="ffTail">${aircraftOptions(f.aircraft_id || 1)}</select>
+      </label>
+      <label class="f">Kind
+        <select id="ffDeal">
+          <option value="Pax" ${f.deal === "Pax" ? "selected" : ""}>Pax — our plane</option>
+          <option value="CharterIn" ${f.deal === "CharterIn" ? "selected" : ""}>Charter in — we rent theirs</option>
+          <option value="CharterOut" ${f.deal === "CharterOut" ? "selected" : ""}>Charter out — they rent ours</option>
+        </select>
+      </label>
+      <label class="f ff-charter">Other airline
+        <select id="ffLease"><option value="">—</option>${airlineOptions(f.lease)}</select>
+      </label>
+      <label class="f ff-charter">Hours<input id="ffHours" type="number" step="0.01" value="${f.hours ?? ""}" /></label>
+      <label class="f ff-charter">Hour rate<input id="ffRate" type="number" step="0.01" value="${f.hourRate ?? ""}" /></label>
+      <label class="f ff-charter">Per diem<input id="ffPer" type="number" step="0.01" value="${f.perdiem ?? ""}" /></label>
+      <label class="f" style="grid-column:1/-1">Note<textarea id="ffNote" rows="2">${esc(f.notes || f.note || "")}</textarea></label>
+    </div>
+    <button id="ffSave" class="btn btn-primary" style="margin-top:14px">${isNew ? "Create" : "Save"}</button>
+  `;
+}
+
+function readFlightForm() {
+  const deal = $("ffDeal").value;
+  const charter = deal !== "Pax";
+  return {
+    date: $("ffDate").value,
+    route: $("ffRoute").value.trim(),
+    aircraft_id: Number($("ffTail").value),
+    deal,
+    lease: charter && $("ffLease").value ? Number($("ffLease").value) : null,
+    hours: charter && $("ffHours").value !== "" ? Number($("ffHours").value) : null,
+    hourRate: charter && $("ffRate").value !== "" ? Number($("ffRate").value) : null,
+    perdiem: charter && $("ffPer").value !== "" ? Number($("ffPer").value) : null,
+    notes: $("ffNote").value.trim(),
+  };
+}
+
+function renderDraftLines() {
+  const wrap = $("draftLines");
+  if (!wrap) return;
+  const { dir } = paperDirKind();
+  const fid = Number($("pfFlight")?.value);
+  const selfId = Number($("pfSave")?.dataset.id || 0);
+  wrap.innerHTML = `
+    <table class="lines-ed">
+      <thead><tr><th>Item</th><th>Description</th><th>Qty</th><th>Rate</th><th>Disc</th><th>Pax</th><th>Rolled from</th><th></th></tr></thead>
+      <tbody>
+        ${draftLines.map((l, i) => {
+          const it = itemOfLine(l);
+          const head = isHeadItem(it);
+          return `<tr>
+          <td><select data-line="item_id" data-i="${i}">${itemOptions(l.item_id, dir)}</select></td>
+          <td><input data-line="desc" data-i="${i}" type="text" value="${esc(l.desc)}" /></td>
+          <td><input data-line="qty" data-i="${i}" type="number" step="0.01" value="${l.qty}" style="width:80px" /></td>
+          <td><input data-line="rate" data-i="${i}" type="number" step="0.01" value="${l.rate}" style="width:90px" /></td>
+          <td><input data-line="discount" data-i="${i}" type="number" step="0.01" value="${l.discount || 0}" style="width:80px" /></td>
+          <td>${head ? `<select data-line="pax" data-i="${i}">
+            <option value="Adult" ${l.pax === "Adult" ? "selected" : ""}>Adult</option>
+            <option value="Child" ${l.pax === "Child" ? "selected" : ""}>Child</option>
+            <option value="Infant" ${l.pax === "Infant" ? "selected" : ""}>Infant</option>
+            <option value="FOC" ${l.pax === "FOC" ? "selected" : ""}>FOC</option>
+          </select>` : `<span class="muted">—</span>`}</td>
+          <td><select data-line="source" data-i="${i}">${sourceOptions(fid, selfId, l.source)}</select></td>
+          <td><button class="btn btn-danger" data-act="drop-line" data-i="${i}" type="button">×</button></td>
+        </tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:8px">
+      <button class="btn btn-ghost" data-act="add-line" type="button">Add line</button>
+      <span class="muted">Total ${usd(draftLines.reduce((a, l) => a + lineAmt(l), 0) - Number($("pfDisc")?.value || 0))}</span>
+    </div>
+  `;
+  wrap.querySelectorAll("[data-line]").forEach(el => {
+    el.oninput = el.onchange = () => {
+      const i = Number(el.dataset.i);
+      const k = el.dataset.line;
+      if (k === "qty" || k === "rate" || k === "discount") draftLines[i][k] = Number(el.value);
+      else if (k === "source") draftLines[i].source = el.value ? Number(el.value) : null;
+      else if (k === "item_id") {
+        const it = byId(DB.items, el.value);
+        draftLines[i].item_id = it.id;
+        draftLines[i].item_name = it.name;
+        draftLines[i].pax = isHeadItem(it) ? defaultPaxFor(it) : null;
+        renderDraftLines();
+      }
+      else draftLines[i][k] = el.value;
+    };
+  });
+}
+
+function paperFormHtml(inv, flightId) {
+  const isNew = !inv.id;
+  const fid = inv.flight || flightId || DB.flights[0]?.id;
+  const combo = `${inv.dir || "Sale"}:${inv.kind || "Agency"}`;
+  return `
+    <div class="form-grid" style="font-size:13px">
+      <label class="f">Flight
+        <select id="pfFlight">${flightOptions(fid)}</select>
+      </label>
+      <label class="f">Paper type
+        <select id="pfCombo">${comboOptions(fid, combo)}</select>
+      </label>
+      <label class="f">Party<select id="pfParty">${partyOptions(inv.party, inv.kind, inv.dir)}</select></label>
+      <label class="f">Their number<input id="pfTheir" type="text" value="${esc(inv.their || "")}" placeholder="INV-000026" /></label>
+      <label class="f">Issue date<input id="pfIssue" type="date" value="${esc(inv.issue_date || "")}" /></label>
+      <label class="f">Due date<input id="pfDue" type="date" value="${esc(inv.due_date || "")}" /></label>
+      <label class="f">Discount<input id="pfDisc" type="number" step="0.01" value="${inv.discount || 0}" /></label>
+      <label class="f" style="grid-column:1/-1">Notes<textarea id="pfNotes" rows="2">${esc(inv.notes || "")}</textarea></label>
+      <label class="f" style="grid-column:1/-1;font-weight:500;color:var(--text)">
+        <span><input id="pfSupport" type="checkbox" ${inv.supporting ? "checked" : ""} /> This PDF is already included in another paper (skip in profit)</span>
+      </label>
+    </div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Pax shows only on Ticket items (incl. SOMCAS 3% on ticket lines). Status comes from payments.</p>
+    <div id="draftLines" style="margin-top:14px"></div>
+    <button id="pfSave" class="btn btn-primary" style="margin-top:14px" data-id="${inv.id || ""}">${isNew ? "Create" : "Save"}</button>
+  `;
+}
+
+function collectDraftFromDom() {
+  return draftLines.map(l => {
+    const it = itemOfLine(l);
+    return {
+      item_id: it?.id || l.item_id,
+      item_name: it?.name || l.item_name,
+      desc: l.desc,
+      qty: Number(l.qty),
+      rate: Number(l.rate),
+      discount: Number(l.discount || 0),
+      pax: isHeadItem(it) ? (l.pax || defaultPaxFor(it)) : null,
+      source: l.source ? Number(l.source) : null,
+    };
+  });
+}
+
+function onAct(btn) {
+  const act = btn.dataset.act;
+  if (act === "tab") { go(btn.dataset.id); return; }
+  if (act === "open-flight") { go("flight", Number(btn.dataset.id)); return; }
+  if (act === "open-paper") { go("paper", Number(btn.dataset.id)); return; }
+
+  if (act === "reset") {
+    if (!confirm("Replace everything with the August sample?")) return;
+    DB = hydrate(seed());
+    persist();
+    log("warn", "POST reset sample");
+    toast("Sample data restored");
+    go("how");
+    return;
+  }
+
+  if (act === "toggle-void") {
+    UI.showVoid = btn.checked;
+    render();
+    return;
+  }
+
+  if (act === "save-company") {
+    Object.assign(DB.company, {
+      name: $("coName").value.trim(),
+      email: $("coEmail").value.trim(),
+      phone: $("coPhone").value.trim(),
+      phone2: $("coPhone2").value.trim(),
+      currency_code: $("coCur").value.trim().toUpperCase() || "USD",
+      currency_symbol: $("coSym").value.trim() || "$",
+      logo_ref: $("coLogo").value.trim(),
+      address: $("coAddr").value.trim(),
+    });
+    persist();
+    log("ok", "POST /company/save");
+    toast("Company saved");
+    go("company");
+    return;
+  }
+
+  if (act === "print-sheet") {
+    const prev = document.title;
+    document.title = btn.dataset.title || "Rayaan invoice";
+    window.print();
+    document.title = prev;
+    return;
+  }
+
+  if (act === "pv-add-line") {
+    PREVIEW.lines.push({ item_id: itemByName("fuel")?.id, desc: "", qty: 1, rate: 0, dir: "Purchase" });
+    renderPreviewLines();
+    const box = $("pvResult");
+    if (box) box.innerHTML = previewResultHtml();
+    refreshPreviewSheet();
+    return;
+  }
+  if (act === "pv-drop-line") {
+    PREVIEW.lines.splice(Number(btn.dataset.i), 1);
+    renderPreviewLines();
+    const box = $("pvResult");
+    if (box) box.innerHTML = previewResultHtml();
+    refreshPreviewSheet();
+    return;
+  }
+
+  if (act === "preview-create") {
+    const hoursLine = PREVIEW.lines.find(l => lineName(l).includes("hour"));
+    const perLine = PREVIEW.lines.find(l => lineName(l).includes("per diem") || lineName(l).includes("perdiem"));
+    const id = DB.seq.flight++;
+    const charter = PREVIEW.deal !== "Pax";
+    DB.flights.push({
+      id,
+      date: PREVIEW.date || "2026-08-25",
+      route: (PREVIEW.route || "TBD").trim(),
+      aircraft_id: 1,
+      deal: PREVIEW.deal,
+      lease: charter ? 3 : null,
+      hours: hoursLine ? Number(hoursLine.qty) : null,
+      hourRate: hoursLine ? Number(hoursLine.rate) : null,
+      perdiem: perLine ? Number(perLine.rate) : null,
+      notes: "From preview. File papers when they arrive. Dummy lines were not posted.",
+    });
+    persist();
+    log("ok", "POST /flights/save from preview (no invoices)", { id, deal: PREVIEW.deal });
+    toast("Flight created — add papers when PDFs arrive");
+    go("flight", id);
+    return;
+  }
+
+  if (act === "new-flight" || act === "edit-flight") {
+    const f = act === "edit-flight" ? { ...byId(DB.flights, btn.dataset.id) } : { deal: "Pax", aircraft_id: 1 };
+    openModal(f.id ? "Edit flight" : "New flight", flightFormHtml(f), true);
+    syncFlightKind();
+    $("ffDeal").onchange = syncFlightKind;
+    $("ffSave").onclick = () => {
+      const row = readFlightForm();
+      if (!row.route || !row.date) return toast("Date and route required");
+      if (!row.aircraft_id) return toast("Pick a tail");
+      if (row.deal !== "Pax" && !row.lease) return toast("Pick the other airline");
+      if (f.id) {
+        Object.assign(byId(DB.flights, f.id), row);
+        log("ok", "POST /flights/save", { id: f.id, deal: row.deal });
+        toast("Flight saved");
+      } else {
+        const id = DB.seq.flight++;
+        DB.flights.push({ id, ...row });
+        log("ok", "POST /flights/save (create)", { id, deal: row.deal });
+        toast("Flight created");
+        UI.flightId = id;
+      }
+      persist();
+      closeModal();
+      go(f.id || UI.flightId ? "flight" : "flights", f.id || UI.flightId);
+    };
+    return;
+  }
+
+  if (act === "del-flight") {
+    const id = Number(btn.dataset.id);
+    if (DB.invoices.some(i => i.flight === id)) {
+      toast("Has papers — void them first (schema: on delete restrict)");
+      log("block", "409 flight in use", { id });
+      return;
+    }
+    DB.flights = DB.flights.filter(x => x.id !== id);
+    persist();
+    log("warn", "DELETE flight", { id });
+    toast("Flight deleted");
+    go("flights");
+    return;
+  }
+
+  if (act === "new-paper" || act === "edit-paper") {
+    const inv = act === "edit-paper"
+      ? JSON.parse(JSON.stringify(byId(DB.invoices, btn.dataset.id)))
+      : { dir: "Sale", kind: "Agency", party: 1, flight: Number(btn.dataset.flight) || DB.flights[0]?.id, their: "", supporting: false, discount: 0, notes: "", lines: [] };
+    if (act === "new-paper" && inv.flight) {
+      const fl = flightOf(inv.flight);
+      inv.issue_date = fl?.date || "";
+      inv.due_date = fl?.date ? plusDays(fl.date, 14) : "";
+      if (fl?.deal === "CharterOut") { inv.dir = "Sale"; inv.kind = "CharterPax"; inv.party = fl.lease || 4; }
+      else if (fl?.deal === "CharterIn") { inv.dir = "Purchase"; inv.kind = "CharterPax"; inv.party = fl.lease || 3; }
+      else { inv.dir = "Sale"; inv.kind = "Agency"; }
+    }
+    const { dir, kind } = { dir: inv.dir, kind: inv.kind };
+    draftLines = (inv.lines && inv.lines.length)
+      ? inv.lines.map(l => ({ ...l }))
+      : [defaultLine(dir, kind)];
+    openModal(inv.id ? "Edit paper" : "New paper", paperFormHtml(inv, inv.flight), "xl");
+    const refreshParties = () => {
+      const [d, k] = $("pfCombo").value.split(":");
+      $("pfParty").innerHTML = partyOptions(Number($("pfParty").value), k, d);
+      renderDraftLines();
+    };
+    $("pfCombo").onchange = refreshParties;
+    $("pfFlight").onchange = () => {
+      const cur = $("pfCombo").value;
+      $("pfCombo").innerHTML = comboOptions(Number($("pfFlight").value), cur);
+      refreshParties();
+    };
+    renderDraftLines();
+    $("modalBody").onclick = e => {
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      if (b.dataset.act === "add-line") {
+        const [d, k] = $("pfCombo").value.split(":");
+        draftLines.push(defaultLine(d, k));
+        renderDraftLines();
+      }
+      if (b.dataset.act === "drop-line") {
+        draftLines.splice(Number(b.dataset.i), 1);
+        renderDraftLines();
+      }
+    };
+    $("pfDisc").oninput = () => renderDraftLines();
+    $("pfSave").onclick = () => {
+      const [d, k] = $("pfCombo").value.split(":");
+      const row = {
+        dir: d, kind: k,
+        party: Number($("pfParty").value),
+        flight: Number($("pfFlight").value),
+        their: $("pfTheir").value.trim(),
+        issue_date: $("pfIssue").value,
+        due_date: $("pfDue").value || plusDays($("pfIssue").value || "2026-08-01", 14),
+        supporting: $("pfSupport").checked,
+        discount: Number($("pfDisc").value || 0),
+        notes: $("pfNotes").value.trim(),
+        lines: collectDraftFromDom().filter(l => l.item_id && l.qty),
+      };
+      if (!row.issue_date) return toast("Issue date required");
+      if (!row.lines.length) return toast("Add at least one line");
+      const fl = flightOf(row.flight);
+      if (row.kind === "Agency" && fl?.deal === "CharterOut") {
+        toast("Charter out — no agency invoice. They own the passengers.");
+        log("block", "Agency paper not used on CharterOut");
+        return;
+      }
+      if (inv.id) {
+        Object.assign(byId(DB.invoices, inv.id), row);
+        syncInvoice(byId(DB.invoices, inv.id));
+        log("ok", "POST /invoices/save", { id: inv.id, kind: k, dir: d });
+        toast("Paper saved");
+        UI.paperId = inv.id;
+      } else {
+        const id = DB.seq.invoice++;
+        const no = d === "Sale" ? padNo("INV-", id) : padNo("BILL-", id);
+        const created = { id, no, voided: false, void_reason: "", created_at: new Date().toISOString(), ...row };
+        DB.invoices.push(created);
+        syncInvoice(created);
+        log("ok", "POST /invoices/save (create)", { id, no, kind: k });
+        toast("Paper created");
+        UI.paperId = id;
+      }
+      persist();
+      closeModal();
+      go("paper", UI.paperId);
+    };
+    return;
+  }
+
+  if (act === "void-paper") {
+    const inv = byId(DB.invoices, btn.dataset.id);
+    const reason = prompt("Void reason?");
+    if (reason == null) return;
+    inv.voided = true;
+    inv.void_reason = reason.trim();
+    persist();
+    log("warn", "POST /invoices/void", { id: inv.id });
+    toast("Paper voided");
+    go("paper", inv.id);
+    return;
+  }
+  if (act === "unvoid-paper") {
+    const inv = byId(DB.invoices, btn.dataset.id);
+    inv.voided = false;
+    inv.void_reason = "";
+    persist();
+    log("ok", "POST /invoices/unvoid", { id: inv.id });
+    toast("Paper restored");
+    go("paper", inv.id);
+    return;
+  }
+
+  if (act === "new-doc") {
+    const inv = byId(DB.invoices, btn.dataset.invoice);
+    openModal("Add scan / PDF", `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <p class="muted" style="margin:0">Demo stores a file name + ref. Prod would upload the JPEG/PDF.</p>
+        <label class="f">File name<input id="dcName" type="text" placeholder="Favori 174350.pdf" /></label>
+        <label class="f">Ref (path)<input id="dcRef" type="text" placeholder="invoicestore/references/….pdf" /></label>
+        <label class="f">Notes<input id="dcNotes" type="text" /></label>
+        <button id="dcSave" class="btn btn-primary">Save</button>
+      </div>`);
+    $("dcSave").onclick = () => {
+      const file_name = $("dcName").value.trim();
+      const file_ref = $("dcRef").value.trim() || file_name;
+      if (!file_name) return toast("File name required");
+      const id = DB.seq.doc++;
+      DB.invoice_docs.push({ id, invoice_id: inv.id, file_name, file_ref, notes: $("dcNotes").value.trim(), created_at: new Date().toISOString() });
+      persist();
+      log("ok", "POST /invoice_docs/save", { id, invoice_id: inv.id });
+      toast("Document filed");
+      closeModal();
+      go("paper", inv.id);
+    };
+    return;
+  }
+  if (act === "open-doc") {
+    const d = byId(DB.invoice_docs, btn.dataset.id);
+    openModal("Document", `
+      <div style="font-size:13px">
+        <div class="display" style="font-size:18px;margin-bottom:8px">${esc(d.file_name)}</div>
+        <p class="muted" style="margin:0 0 12px">Simulated open. Prod would show the JPEG/PDF at this ref.</p>
+        <div class="card" style="padding:14px;background:var(--primary-soft)">
+          <div class="muted" style="font-size:11px">file_ref</div>
+          <div class="mono" style="word-break:break-all">${esc(d.file_ref)}</div>
+          ${d.notes ? `<div class="muted" style="margin-top:8px">${esc(d.notes)}</div>` : ""}
+        </div>
+      </div>`);
+    log("ok", "GET /invoice_docs/" + d.id, { file_ref: d.file_ref });
+    return;
+  }
+  if (act === "del-doc") {
+    const id = Number(btn.dataset.id);
+    const d = byId(DB.invoice_docs, id);
+    DB.invoice_docs = DB.invoice_docs.filter(x => x.id !== id);
+    persist();
+    log("warn", "DELETE invoice_doc", { id });
+    toast("Document removed");
+    go("paper", d.invoice_id);
+    return;
+  }
+
+  if (act === "new-pay") {
+    const inv = byId(DB.invoices, btn.dataset.invoice);
+    const bal = inv.balance_due;
+    openModal("Record payment", `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <div class="muted">Paper ${esc(inv.no)} · balance ${usd(bal)}</div>
+        <label class="f">Date<input id="pyDate" type="datetime-local" value="${new Date().toISOString().slice(0, 16)}" /></label>
+        <label class="f">Amount<input id="pyAmt" type="number" step="0.01" value="${bal}" /></label>
+        <label class="f">Notes<input id="pyNotes" type="text" /></label>
+        <button id="pySave" class="btn btn-primary">Save</button>
+      </div>`);
+    $("pySave").onclick = () => {
+      const amount = Number($("pyAmt").value);
+      if (!(amount > 0)) return toast("Amount must be > 0");
+      const id = DB.seq.payment++;
+      DB.payments.push({
+        id, invoice_id: inv.id, no: padNo("PAY", id),
+        date: $("pyDate").value || new Date().toISOString(),
+        amount, notes: $("pyNotes").value.trim(), voided: false,
+      });
+      syncInvoice(inv);
+      persist();
+      log("ok", "POST /payments/save", { id, invoice_id: inv.id, amount });
+      toast("Payment recorded");
+      closeModal();
+      go("paper", inv.id);
+    };
+    return;
+  }
+  if (act === "void-pay") {
+    const p = byId(DB.payments, btn.dataset.id);
+    if (!confirm("Void this payment?")) return;
+    p.voided = true;
+    const inv = byId(DB.invoices, p.invoice_id);
+    if (inv) syncInvoice(inv);
+    persist();
+    log("warn", "POST /payments/void", { id: p.id });
+    toast("Payment voided");
+    render();
+    return;
+  }
+
+  if (act === "new-party" || act === "edit-party") {
+    const p = act === "edit-party" ? byId(DB.parties, btn.dataset.id) : { name: "", phone: "", email: "", address: "", notes: "", is_agency: false, is_customer: true, is_supplier: false, is_active: true };
+    openModal(p.id ? "Edit party" : "New party", `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <label class="f">Name<input id="ptName" type="text" value="${esc(p.name)}" /></label>
+        <label class="f">Phone<input id="ptPhone" type="tel" value="${esc(p.phone || "")}" /></label>
+        <label class="f">Email<input id="ptEmail" type="email" value="${esc(p.email || "")}" /></label>
+        <label class="f">Address<textarea id="ptAddr" rows="2">${esc(p.address || "")}</textarea></label>
+        <label class="f">Notes<textarea id="ptNotes" rows="2">${esc(p.notes || "")}</textarea></label>
+        <label><input id="ptAg" type="checkbox" ${p.is_agency ? "checked" : ""} /> Agency (collects tickets)</label>
+        <label><input id="ptCu" type="checkbox" ${p.is_customer ? "checked" : ""} /> Customer (we bill them)</label>
+        <label><input id="ptSu" type="checkbox" ${p.is_supplier ? "checked" : ""} /> Supplier (they bill us)</label>
+        <label><input id="ptOn" type="checkbox" ${p.is_active !== false ? "checked" : ""} /> Active</label>
+        <button id="ptSave" class="btn btn-primary">Save</button>
+      </div>`);
+    $("ptSave").onclick = () => {
+      const name = $("ptName").value.trim();
+      if (!name) return toast("Name required");
+      const row = {
+        name, phone: $("ptPhone").value.trim(), email: $("ptEmail").value.trim(),
+        address: $("ptAddr").value.trim(), notes: $("ptNotes").value.trim(),
+        is_agency: $("ptAg").checked, is_customer: $("ptCu").checked, is_supplier: $("ptSu").checked,
+        is_active: $("ptOn").checked,
+      };
+      if (!row.is_agency && !row.is_customer && !row.is_supplier) return toast("Pick at least one hat");
+      if (p.id) { Object.assign(p, row); log("ok", "POST /parties/save", { id: p.id }); }
+      else { DB.parties.push({ id: DB.seq.party++, ...row }); log("ok", "POST /parties/save (create)", { name }); }
+      persist();
+      closeModal();
+      toast("Party saved");
+      go("parties");
+    };
+    return;
+  }
+
+  if (act === "del-party") {
+    const id = Number(btn.dataset.id);
+    if (DB.invoices.some(i => i.party === id) || DB.flights.some(f => f.lease === id)) {
+      toast("In use — set inactive instead");
+      log("block", "409 party in use", { id });
+      return;
+    }
+    DB.parties = DB.parties.filter(x => x.id !== id);
+    persist();
+    log("warn", "DELETE party", { id });
+    toast("Party deleted");
+    go("parties");
+    return;
+  }
+
+  if (act === "new-item" || act === "edit-item") {
+    const it = act === "edit-item" ? byId(DB.items, btn.dataset.id) : { name: "", kind: "Other", unit: "each", can_sell: true, can_buy: true, is_system: false, is_active: true };
+    const kinds = ["Ticket","Airport","Other"];
+    openModal(it.id ? "Edit item" : "New item", `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <label class="f">Name<input id="itName" type="text" value="${esc(it.name)}" /></label>
+        <label class="f">Kind<select id="itKind">${kinds.map(k => `<option ${it.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+        <label class="f">Unit<input id="itUnit" type="text" value="${esc(it.unit || "each")}" /></label>
+        <label><input id="itSell" type="checkbox" ${it.can_sell ? "checked" : ""} /> Can sell (Sale papers)</label>
+        <label><input id="itBuy" type="checkbox" ${it.can_buy ? "checked" : ""} /> Can buy (Purchase papers)</label>
+        <label><input id="itOn" type="checkbox" ${it.is_active !== false ? "checked" : ""} /> Active</label>
+        <button id="itSave" class="btn btn-primary">Save</button>
+      </div>`);
+    $("itSave").onclick = () => {
+      const row = {
+        name: $("itName").value.trim(),
+        kind: $("itKind").value,
+        unit: $("itUnit").value.trim() || "each",
+        can_sell: $("itSell").checked,
+        can_buy: $("itBuy").checked,
+        is_active: $("itOn").checked,
+      };
+      if (!row.name) return toast("Name required");
+      if (!row.can_sell && !row.can_buy) return toast("can_sell or can_buy");
+      if (DB.items.some(x => x.name.toLowerCase() === row.name.toLowerCase() && x.id !== it.id)) return toast("Name already used");
+      if (it.id) { Object.assign(it, row); log("ok", "POST /items/save", { id: it.id }); }
+      else { DB.items.push({ id: DB.seq.item++, is_system: false, ...row }); log("ok", "POST /items/save (create)", row); }
+      persist();
+      closeModal();
+      toast("Item saved");
+      go("items");
+    };
+    return;
+  }
+
+  if (act === "del-item") {
+    const it = byId(DB.items, btn.dataset.id);
+    if (it.is_system) { toast("System item — deactivate instead"); return; }
+    if (DB.invoices.some(inv => inv.lines.some(l => l.item_id === it.id))) {
+      toast("Used on a paper");
+      log("block", "409 item in use", { id: it.id });
+      return;
+    }
+    DB.items = DB.items.filter(x => x.id !== it.id);
+    persist();
+    log("warn", "DELETE item", { id: it.id });
+    toast("Item deleted");
+    go("items");
+    return;
+  }
+
+  if (act === "new-ac" || act === "edit-ac") {
+    const a = act === "edit-ac" ? byId(DB.aircraft, btn.dataset.id) : { registration: "", name: "", is_active: true };
+    openModal(a.id ? "Edit aircraft" : "New aircraft", `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <label class="f">Registration<input id="acReg" type="text" value="${esc(a.registration)}" /></label>
+        <label class="f">Name<input id="acName" type="text" value="${esc(a.name || "")}" /></label>
+        <label><input id="acOn" type="checkbox" ${a.is_active !== false ? "checked" : ""} /> Active</label>
+        <button id="acSave" class="btn btn-primary">Save</button>
+      </div>`);
+    $("acSave").onclick = () => {
+      const row = { registration: $("acReg").value.trim().toUpperCase(), name: $("acName").value.trim(), is_active: $("acOn").checked };
+      if (!row.registration) return toast("Registration required");
+      if (a.id) { Object.assign(a, row); log("ok", "POST /aircraft/save", { id: a.id }); }
+      else { DB.aircraft.push({ id: DB.seq.aircraft++, ...row }); log("ok", "POST /aircraft/save (create)", row); }
+      persist();
+      closeModal();
+      toast("Aircraft saved");
+      go("aircraft");
+    };
+    return;
+  }
+  if (act === "del-ac") {
+    const id = Number(btn.dataset.id);
+    if (DB.flights.some(f => f.aircraft_id === id)) {
+      toast("In use on a flight — set inactive");
+      log("block", "409 aircraft in use", { id });
+      return;
+    }
+    DB.aircraft = DB.aircraft.filter(x => x.id !== id);
+    persist();
+    log("warn", "DELETE aircraft", { id });
+    toast("Aircraft deleted");
+    go("aircraft");
+    return;
+  }
+
+  if (act === "new-bank" || act === "edit-bank") {
+    const b = act === "edit-bank" ? byId(DB.bank_accounts, btn.dataset.id) : { label: "", bank_name: "", account_name: "", account_number: "", notes: "", sort_order: 0, is_active: true };
+    openModal(b.id ? "Edit bank" : "New bank", `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <label class="f">Label<input id="bkLabel" type="text" value="${esc(b.label)}" /></label>
+        <label class="f">Bank name<input id="bkBank" type="text" value="${esc(b.bank_name)}" /></label>
+        <label class="f">Account name<input id="bkName" type="text" value="${esc(b.account_name || "")}" /></label>
+        <label class="f">Account number<input id="bkNo" type="text" value="${esc(b.account_number)}" /></label>
+        <label class="f">Sort order<input id="bkSort" type="number" value="${b.sort_order || 0}" /></label>
+        <label class="f">Notes<textarea id="bkNotes" rows="2">${esc(b.notes || "")}</textarea></label>
+        <label><input id="bkOn" type="checkbox" ${b.is_active !== false ? "checked" : ""} /> Active</label>
+        <button id="bkSave" class="btn btn-primary">Save</button>
+      </div>`);
+    $("bkSave").onclick = () => {
+      const row = {
+        label: $("bkLabel").value.trim(), bank_name: $("bkBank").value.trim(),
+        account_name: $("bkName").value.trim(), account_number: $("bkNo").value.trim(),
+        notes: $("bkNotes").value.trim(), sort_order: Number($("bkSort").value || 0),
+        is_active: $("bkOn").checked,
+      };
+      if (!row.label || !row.bank_name || !row.account_number) return toast("Label, bank, number required");
+      if (b.id) { Object.assign(b, row); log("ok", "POST /bank_accounts/save", { id: b.id }); }
+      else { DB.bank_accounts.push({ id: DB.seq.bank++, ...row }); log("ok", "POST /bank_accounts/save (create)", row); }
+      persist();
+      closeModal();
+      toast("Bank saved");
+      go("banks");
+    };
+    return;
+  }
+  if (act === "del-bank") {
+    const id = Number(btn.dataset.id);
+    DB.bank_accounts = DB.bank_accounts.filter(x => x.id !== id);
+    persist();
+    log("warn", "DELETE bank_account", { id });
+    toast("Bank deleted");
+    go("banks");
+    return;
+  }
+
+  if (act === "switch-user") {
+    const u = byId(DB.users, btn.dataset.id);
+    if (!u?.is_active) return toast("Inactive user");
+    DB.sessionUserId = u.id;
+    persist();
+    log("ok", "login", { username: u.username });
+    toast("Logged in as " + u.full_name);
+    render();
+    return;
+  }
+  if (act === "new-user" || act === "edit-user") {
+    const u = act === "edit-user" ? byId(DB.users, btn.dataset.id) : { full_name: "", username: "", password_hash: "demo", is_active: true };
+    openModal(u.id ? "Edit user" : "New user", `
+      <div style="display:grid;gap:10px;font-size:13px">
+        <label class="f">Full name<input id="usName" type="text" value="${esc(u.full_name)}" /></label>
+        <label class="f">Username<input id="usUser" type="text" value="${esc(u.username)}" /></label>
+        <label class="f">Password (demo hash)<input id="usPass" type="password" value="${esc(u.password_hash || "")}" /></label>
+        <label><input id="usOn" type="checkbox" ${u.is_active !== false ? "checked" : ""} /> Active</label>
+        <button id="usSave" class="btn btn-primary">Save</button>
+      </div>`);
+    $("usSave").onclick = () => {
+      const row = {
+        full_name: $("usName").value.trim(),
+        username: $("usUser").value.trim(),
+        password_hash: $("usPass").value || "demo",
+        is_active: $("usOn").checked,
+      };
+      if (!row.full_name || !row.username) return toast("Name and username required");
+      if (u.id === DB.sessionUserId && !row.is_active) return toast("Cannot deactivate the current login");
+      if (u.id) { Object.assign(u, row); log("ok", "POST /users/save", { id: u.id }); }
+      else { DB.users.push({ id: DB.seq.user++, created_at: new Date().toISOString(), ...row }); log("ok", "POST /users/save (create)", { username: row.username }); }
+      persist();
+      closeModal();
+      toast("User saved");
+      go("users");
+    };
+    return;
+  }
+}
+
+document.querySelector(".side").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (b) onAct(b);
+});
+$("page").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (b && b.dataset.act !== "toggle-void") onAct(b);
+});
+$("page").addEventListener("change", e => {
+  const b = e.target.closest("[data-act]");
+  if (b && b.dataset.act === "toggle-void") onAct(b);
+});
+$("logToggle").onclick = () => {
+  const d = $("logDrawer");
+  d.style.display = d.style.display === "none" ? "block" : "none";
+};
+$("modalClose").onclick = closeModal;
+$("modalBackdrop").onclick = closeModal;
+
+log("info", "Items have no code. Scans are invoice_docs on the paper. Reset sample if this is old localStorage.");
 render();
+})();
 </script>
+</body>
+</html>
