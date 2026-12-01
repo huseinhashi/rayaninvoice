@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Exams next — Dugsi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: { colors: {
+    pine: '#0F3D38', sand: '#F7F4EE', ink: '#1F2A28', line: '#E4DFD4', gold: '#C9A227'
+  }}}}
+</script>
+</head>
+<body class="bg-sand text-ink antialiased">
+<div id="app"></div>
+<script>
+const LETTERS = [
+  { name: 'A', min: 90, max: 100, pass: true },
+  { name: 'B', min: 75, max: 89.99, pass: true },
+  { name: 'C', min: 50, max: 74.99, pass: true },
+  { name: 'D', min: 40, max: 49.99, pass: true },
+  { name: 'F', min: 0, max: 39.99, pass: false },
+]
+const QUALITY = [
+  { name: 'Mumtaz', min: 90, max: 100 },
+  { name: 'Jayyid jiddan', min: 75, max: 89.99 },
+  { name: 'Jayyid', min: 60, max: 74.99 },
+  { name: 'Maqbul', min: 40, max: 59.99 },
+  { name: 'Daeef', min: 0, max: 39.99 },
+]
+const CRITERIA = [
+  { id: 1, name: 'Memorisation', step: 1 },
+  { id: 2, name: 'Tajweed', step: 0.5 },
+]
+const SUBJECTS = [
+  { id: 1, name: 'Arabic', from: 1 },
+  { id: 2, name: 'Maths', from: 1 },
+  { id: 3, name: 'Islamic', from: 1 },
+  { id: 4, name: 'English', from: 3 },
+  { id: 5, name: 'Science', from: 4 },
+  { id: 6, name: 'Somali', from: 5 },
+  { id: 7, name: 'History', from: 7 },
+  { id: 8, name: 'Geography', from: 7 },
+  { id: 9, name: 'Physics', from: 9 },
+  { id: 10, name: 'Chemistry', from: 10 },
+  { id: 11, name: 'Biology', from: 11 },
+  { id: 12, name: 'Computer', from: 12 },
+]
+const TEACHERS = ['Ustadh Ahmed', 'Ustadhah Khadija', 'Ustadh Liban', 'Ustadhah Fadumo', 'Ustadh Yusuf', 'Ustadhah Asha']
+const GIVEN = ['Zahra', 'Hamza', 'Layla', 'Idris', 'Naima', 'Salman', 'Fartun', 'Abdi', 'Hibo', 'Khalid', 'Muna', 'Ismail', 'Deeqa', 'Nasra', 'Asma', 'Mahad', 'Jamal', 'Sahra', 'Filsan', 'Bile']
+const FAMILY = ['Farah', 'Omar', 'Yusuf', 'Abdi', 'Ahmed', 'Hassan', 'Ali', 'Noor', 'Ibrahim', 'Warsame']
+
+function classKey(grade, section) { return (grade - 1) * 2 + section + 1 }
+function subjectsForGrade(grade) { return SUBJECTS.filter(subject => subject.from <= grade) }
+
+function school() {
+  const classes = []
+  const assignments = []
+  const students = []
+  for (let grade = 1; grade <= 12; grade++) {
+    for (let section = 0; section < 2; section++) {
+      const id = classKey(grade, section)
+      classes.push({ id, name: `Grade ${grade}${section === 0 ? 'A' : 'B'}`, kind: 'academic', grade })
+      subjectsForGrade(grade).forEach((subject, index) => {
+        assignments.push({ classId: id, subjectId: subject.id, teacher: TEACHERS[(grade + section + index) % TEACHERS.length] })
+      })
+    }
+  }
+  classes.push({ id: 25, name: 'Halaqa H1', kind: 'quran', grade: 0 })
+  classes.push({ id: 26, name: 'Halaqa H2', kind: 'quran', grade: 0 })
+  classes.push({ id: 27, name: 'Halaqa H3', kind: 'quran', grade: 0 })
+  students.push(
+    { id: 1, name: 'Amina Hassan', no: 'D-101', seats: [{ classId: 9, from: '2026-01-10', to: null }] },
+    { id: 2, name: 'Omar Ali', no: 'D-102', seats: [{ classId: 9, from: '2026-01-10', to: null }] },
+    { id: 3, name: 'Sara Noor', no: 'D-103', seats: [{ classId: 9, from: '2026-01-10', to: null }] },
+    { id: 4, name: 'Yusuf Ibrahim', no: 'D-104', seats: [{ classId: 9, from: '2026-09-01', to: null }] },
+    { id: 5, name: 'Hodan Warsame', no: 'D-105', seats: [{ classId: 9, from: '2026-01-10', to: '2026-07-01' }, { classId: 10, from: '2026-07-02', to: null }] },
+    { id: 6, name: 'Bilal Mohamed', no: 'D-201', seats: [{ classId: 10, from: '2026-01-10', to: null }] },
+    { id: 8, name: 'Zahra Farah', no: 'D-202', seats: [{ classId: 10, from: '2026-01-10', to: null }] },
+    { id: 9, name: 'Hamza Omar', no: 'D-203', seats: [{ classId: 10, from: '2026-01-10', to: null }] },
+    { id: 10, name: 'Layla Yusuf', no: 'D-204', seats: [{ classId: 10, from: '2026-01-10', to: null }] },
+    { id: 7, name: 'Hafsa Aden', no: 'H-011', seats: [{ classId: 25, from: '2026-01-10', to: null }] },
+    { id: 21, name: 'Idris Abdi', no: 'H-012', seats: [{ classId: 25, from: '2026-01-10', to: null }] },
+    { id: 22, name: 'Naima Ahmed', no: 'H-013', seats: [{ classId: 25, from: '2026-01-10', to: null }] },
+    { id: 23, name: 'Salman Hassan', no: 'H-014', seats: [{ classId: 25, from: '2026-01-10', to: null }] },
+  )
+  let nextId = 100
+  classes.forEach(row => {
+    if (row.id === 9 || row.id === 10 || row.id === 25) return
+    for (let i = 0; i < 4; i++) {
+      const n = nextId++
+      students.push({
+        id: n,
+        name: `${GIVEN[n % GIVEN.length]} ${FAMILY[n % FAMILY.length]}`,
+        no: row.kind === 'quran' ? `H-${n}` : `D-${row.id}${i + 1}`,
+        seats: [{ classId: row.id, from: '2026-01-10', to: null }],
+      })
+    }
+  })
+  return { classes, assignments, students }
+}
+
+function seed() {
+  const campus = school()
+  const papers = []
+  const marks = []
+  let pid = 1
+  const add = (examId, classId, subjectId, date, total, closed, scores) => {
+    const id = pid++
+    papers.push({ id, examId, classId, subjectId, date, total, closed })
+    scores.forEach(([studentId, score, remark]) => marks.push({ paperId: id, studentId, score, remark: remark || '' }))
+  }
+  subjectsForGrade(5).forEach(subject => {
+    const subjectId = subject.id
+    add(1, 9, subjectId, '2026-06-15', 100, true, [
+      [1, 80, ''],
+      [2, subjectId <= 2 ? null : subjectId === 3 ? 40 : subjectId === 4 ? 70 : subjectId === 5 ? 55 : 60, subjectId <= 2 ? 'Away' : ''],
+      [3, subjectId === 2 ? 0 : 60, subjectId === 2 ? 'Sat and scored zero' : ''],
+      [5, 80, ''],
+    ])
+    add(1, 10, subjectId, '2026-06-15', 100, true, [[6, 75, ''], [8, 70, ''], [9, 68, ''], [10, 72, '']])
+    const arabic = subjectId === 1
+    add(2, 9, subjectId, arabic ? '2026-11-04' : '2026-11-02', arabic ? 50 : 100, false, [
+      [1, arabic ? 40 : 85, ''],
+      [2, arabic ? 45 : 70, ''],
+      [3, arabic ? 44.75 : 89.5, ''],
+      [4, arabic ? 48 : 95, ''],
+    ])
+    if (subjectId === 2) add(2, 10, subjectId, '', 100, false, [])
+    else add(2, 10, subjectId, '2026-11-04', arabic ? 50 : 100, true, [
+      [6, arabic ? 37 : 80, ''],
+      [5, arabic ? 41 : 78, ''],
+      [8, arabic ? 30 : 66, ''],
+      [9, arabic ? 35 : 70, ''],
+      [10, arabic ? 33 : 72, ''],
+    ])
+  })
+  return {
+    screen: 'exams',
+    examId: 1,
+    classId: 9,
+    paperId: 1,
+    reportMode: 'paper',
+    reportExam: 1,
+    reportClass: 9,
+    formGrade: 5,
+    classQuery: '',
+    applyDate: '',
+    applyTotal: '',
+    notice: '',
+    editing: null,
+    slipId: null,
+    sittingFilter: { q: '', classId: '', examId: '' },
+    exams: [
+      { id: 1, type: 'academic', name: 'Midterm', start: '2026-06-15', end: '2026-06-20', total: 100 },
+      { id: 2, type: 'academic', name: 'Final', start: '2026-11-01', end: '2026-11-12', total: 100 },
+      { id: 3, type: 'quran', name: 'Juz Amma', date: '2026-10-20', total: 100, pass: 40, from: 'An-Naba 78:1', to: 'An-Nas 114:6', open: true, classIds: [25] },
+    ],
+    classes: campus.classes,
+    subjects: SUBJECTS,
+    assignments: campus.assignments,
+    students: campus.students,
+    papers, marks,
+    sittings: [
+      { id: 1, studentId: 7, examId: 3, examiners: ['Ustadhah Khadija'], notes: 'First sitting of the portion.', gradeName: '', questions: [{ no: 1, from: '78:1', to: '78:20', total: 100, deductions: { 1: 2, 2: 1 } }] },
+      { id: 2, studentId: 21, examId: 3, examiners: ['Ustadh Ahmed'], notes: '', gradeName: '', questions: [{ no: 1, from: '78:1', to: '78:10', total: 100, deductions: { 1: 4, 2: 1 } }] },
+    ],
+  }
+}
+
+let state = seed()
+
+function examById(id) { return state.exams.find(e => e.id === Number(id)) }
+function paperById(id) { return state.papers.find(p => p.id === Number(id)) }
+function classById(id) { return state.classes.find(c => c.id === Number(id)) }
+function studentById(id) { return state.students.find(s => s.id === Number(id)) }
+function subjectOf(id) { return state.subjects.find(s => s.id === Number(id)) }
+function className(id) { return classById(id)?.name || '' }
+function round2(n) { return Math.round(n * 100) / 100 }
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
+}
+function academicExams() { return state.exams.filter(e => e.type === 'academic') }
+function quranExams() { return state.exams.filter(e => e.type === 'quran') }
+function papersOf(examId) { return state.papers.filter(p => p.examId === Number(examId)) }
+function paperMarks(paperId) { return state.marks.filter(m => m.paperId === Number(paperId)) }
+function locked(paper) { return !paper.unlocked && paperMarks(paper.id).length > 0 }
+function teacher(classId, subjectId) {
+  return state.assignments.find(a => a.classId === classId && a.subjectId === subjectId)?.teacher || '—'
+}
+function subjectsOn(classId) {
+  return state.assignments.filter(a => a.classId === Number(classId)).map(a => subjectOf(a.subjectId)).sort((a, b) => a.id - b.id)
+}
+function classIdsOf(examId) { return [...new Set(papersOf(examId).map(p => p.classId))] }
+function letterFor(percent, bands) {
+  if (percent == null || Number.isNaN(percent)) return null
+  return (bands || LETTERS).find(b => percent >= b.min && percent <= b.max) || null
+}
+function covering(classId, date) {
+  if (!date) return []
+  return state.students.filter(s => s.seats.some(seat => seat.classId === classId && seat.from <= date && (seat.to == null || seat.to >= date)))
+}
+function nextPaperId() { return Math.max(0, ...state.papers.map(p => p.id)) + 1 }
+function questionGot(question) {
+  const lost = CRITERIA.reduce((sum, criterion) => sum + (Number(question.deductions[criterion.id]) || 0), 0)
+  return Math.max(0, round2(question.total - lost))
+}
+function scoreSitting(sitting) {
+  const exam = examById(sitting.examId)
+  const total = exam?.total || sitting.questions[0]?.total || 100
+  const pass = exam?.pass || 0
+  const got = sitting.questions.length ? round2(sitting.questions.reduce((sum, question) => sum + questionGot(question), 0) / sitting.questions.length) : 0
+  const percent = total ? round2(got / total * 100) : 0
+  return { got, total, pass, percent, passed: got >= pass, letter: sitting.gradeName || letterFor(percent, QUALITY)?.name || '—' }
+}
+function blankQuestion(total) { return { no: 1, from: '', to: '', total, deductions: { 1: 0, 2: 0 } } }
+
+function addClassPapers(exam, classId) {
+  if (papersOf(exam.id).some(p => p.classId === classId)) return
+  subjectsOn(classId).forEach(subject => {
+    state.papers.push({ id: nextPaperId(), examId: exam.id, classId, subjectId: subject.id, date: exam.start, total: exam.total, closed: false })
+  })
+}
+function removeClassPapers(exam, classId) {
+  const kept = papersOf(exam.id).some(p => p.classId === classId && paperMarks(p.id).length)
+  state.papers = state.papers.filter(p => p.examId !== exam.id || p.classId !== classId || paperMarks(p.id).length)
+  return kept
+}
+function openSheet(paper) {
+  if (!paper.date || paperMarks(paper.id).length) return
+  covering(paper.classId, paper.date).forEach(student => {
+    state.marks.push({ paperId: paper.id, studentId: student.id, score: null, remark: '' })
+  })
+}
+function setMark(paper, studentId, raw) {
+  if (paper.closed) { state.notice = 'This paper is closed.'; render(); return }
+  const trimmed = raw.trim()
+  const score = trimmed === '' ? null : Number(trimmed)
+  if (score != null && (Number.isNaN(score) || score < 0 || score > paper.total)) {
+    state.notice = `Mark must be between 0 and ${paper.total}.`
+    render(); return
+  }
+  const row = state.marks.find(m => m.paperId === paper.id && m.studentId === studentId)
+  if (row) row.score = score
+  if (score != null) paper.unlocked = false
+  state.notice = ''
+  render()
+}
+function applyPapers(examId, pred, date, total) {
+  let skipped = 0
+  papersOf(examId).filter(pred).forEach(paper => {
+    if (locked(paper)) { skipped++; return }
+    if (date != null) paper.date = date
+    if (total != null && Number(total) > 0) paper.total = Number(total)
+  })
+  state.notice = skipped ? `${skipped} paper${skipped === 1 ? '' : 's'} already ha${skipped === 1 ? 's' : 've'} a roster, so the date and total stayed.` : ''
+  render()
+}
+function paperStatus(paper, row) {
+  if (!paper.date) return 'Unscheduled'
+  if (row.score != null) return 'Mark'
+  if (paper.closed) return 'Excused'
+  return 'Not written'
+}
+function reportRows(papers) {
+  const byStudent = new Map()
+  papers.forEach(paper => paperMarks(paper.id).forEach(mark => {
+    if (!byStudent.has(mark.studentId)) byStudent.set(mark.studentId, [])
+    byStudent.get(mark.studentId).push({ paper, mark })
+  }))
+  const rows = []
+  byStudent.forEach((items, studentId) => {
+    const person = studentById(studentId)
+    const unfinished = items.some(item => item.mark.score == null && !item.paper.closed)
+    let got = 0, max = 0
+    items.forEach(item => {
+      if (item.mark.score == null) return
+      got += item.mark.score
+      max += item.paper.total
+    })
+    const percent = max ? round2(got / max * 100) : null
+    const band = !unfinished && percent != null ? letterFor(percent) : null
+    rows.push({ person, items, got: round2(got), max: round2(max), percent, unfinished, letter: band?.name || null, rank: unfinished || percent == null ? 0 : 1 })
+  })
+  const ranked = rows.filter(r => r.rank).sort((a, b) => b.percent - a.percent || a.person.name.localeCompare(b.person.name))
+  let place = 0, last = null
+  ranked.forEach((row, index) => {
+    if (row.percent !== last) { place = index + 1; last = row.percent }
+    row.rank = place
+  })
+  return ranked.concat(rows.filter(r => !r.rank).sort((a, b) => a.person.name.localeCompare(b.person.name)))
+}
+function saveSitting(draft) {
+  if (!draft.examId) { state.notice = 'Choose the exam. A sitting cannot be saved without one.'; render(); return }
+  if (!draft.studentId) { state.notice = 'Choose the student.'; render(); return }
+  if (!draft.questions.length || draft.questions.some(question => !question.from.trim() || !question.to.trim())) {
+    state.notice = 'Every question needs a from and a to.'; render(); return
+  }
+  const saved = {
+    id: draft.id || Math.max(0, ...state.sittings.map(row => row.id)) + 1,
+    studentId: Number(draft.studentId),
+    examId: Number(draft.examId),
+    examiners: draft.examiners.map(name => name.trim()).filter(Boolean),
+    notes: draft.notes,
+    gradeName: draft.gradeName,
+    questions: draft.questions.map((question, index) => ({ ...question, no: index + 1, deductions: { ...question.deductions } })),
+  }
+  if (draft.id) state.sittings = state.sittings.map(row => row.id === saved.id ? saved : row)
+  else state.sittings.push(saved)
+  state.editing = null
+  state.screen = 'sittings'
+  state.notice = 'Sitting saved.'
+  render()
+}
+function nudge(question, criterionId, direction) {
+  const criterion = CRITERIA.find(row => row.id === Number(criterionId))
+  const used = CRITERIA.reduce((sum, row) => row.id === criterion.id ? sum : sum + (Number(question.deductions[row.id]) || 0), 0)
+  const raw = (Number(question.deductions[criterion.id]) || 0) + direction * criterion.step
+  question.deductions[criterion.id] = Math.round(Math.min(Math.max(0, raw), Math.max(0, question.total - used)) * 10) / 10
+}
+
+function render() {
+  const active = document.activeElement
+  const keep = active && active.dataset ? active.dataset.keep : ''
+  const pos = active && typeof active.selectionStart === 'number' ? active.selectionStart : null
+  const screens = [['exams', 'Academic exams'], ['workspace', 'Mark workspace'], ['reports', 'Reports'], ['quran', 'Quran exams'], ['sittings', 'Quran sittings']]
+  const current = state.screen === 'form' || state.screen === 'exams' ? 'exams' : state.screen === 'mark' ? 'workspace' : state.screen === 'quran-form' ? 'quran' : state.screen === 'sitting' ? 'sittings' : state.screen
+  document.getElementById('app').innerHTML = `
+    <div class="min-h-screen">
+      <header class="border-b border-line bg-pine text-white">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-gold">Dugsi exams</p>
+            <h1 class="text-lg font-semibold">Agreed direction</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a class="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold hover:bg-white/20" href="exams-today.html">As it works today</a>
+            <button data-act="reset" class="rounded-full bg-gold px-3 py-1.5 text-sm font-semibold text-pine">Reset</button>
+          </div>
+        </div>
+      </header>
+      <div class="mx-auto max-w-6xl px-4 py-4">
+        <nav class="mb-4 flex flex-wrap gap-2">
+          ${screens.map(([id, label]) => `<button data-act="screen" data-screen="${id}" class="rounded-full px-3 py-1.5 text-sm font-semibold ${current === id ? 'bg-pine text-white' : 'bg-white text-pine ring-1 ring-line'}">${label}</button>`).join('')}
+        </nav>
+        ${state.notice ? `<p class="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm">${esc(state.notice)}</p>` : ''}
+        ${body()}
+        ${slipModal()}
+      </div>
+    </div>`
+  if (keep) {
+    const next = document.querySelector(`[data-keep="${keep}"]`)
+    if (next) {
+      next.focus()
+      if (pos != null && next.setSelectionRange) { try { next.setSelectionRange(pos, pos) } catch (err) { /* date inputs */ } }
+    }
+  }
+}
+function body() {
+  if (state.screen === 'exams') return examList()
+  if (state.screen === 'form') return examForm()
+  if (state.screen === 'workspace') return workspace()
+  if (state.screen === 'mark') return markPage()
+  if (state.screen === 'reports') return reports()
+  if (state.screen === 'quran') return quranList()
+  if (state.screen === 'quran-form') return quranForm()
+  if (state.screen === 'sittings') return sittingsScreen()
+  return sittingScreen()
+}
+
+function examList() {
+  return `
+    <section class="rounded-2xl border border-line bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+        <div>
+          <h2 class="text-lg font-semibold">Academic exams</h2>
+          <p class="text-sm text-stone-500">The exam is the event. Subjects come from the grade, so a higher grade adds more papers.</p>
+        </div>
+        <button data-act="new-exam" class="rounded-full bg-pine px-3 py-1.5 text-sm font-semibold text-white">New exam</button>
+      </div>
+      <table class="w-full text-left text-sm">
+        <thead class="text-xs uppercase tracking-wide text-stone-500"><tr>
+          <th class="px-4 py-2">Name</th><th class="px-4 py-2">Window</th><th class="px-4 py-2">Classes</th><th class="px-4 py-2">Papers</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${academicExams().map(exam => {
+            const papers = papersOf(exam.id)
+            const classes = new Set(papers.map(p => p.classId)).size
+            return `<tr class="border-t border-line">
+              <td class="px-4 py-3 font-medium">${esc(exam.name)}</td>
+              <td class="px-4 py-3">${exam.start}${exam.end ? ' – ' + exam.end : ''}</td>
+              <td class="px-4 py-3 tabular-nums">${classes}</td>
+              <td class="px-4 py-3 tabular-nums">${papers.filter(p => p.closed).length}/${papers.length} closed</td>
+              <td class="px-4 py-3 text-right"><button data-act="edit-exam" data-id="${exam.id}" class="rounded-full bg-sand px-3 py-1 text-sm font-semibold ring-1 ring-line">Open</button></td>
+            </tr>`
+          }).join('')}
+        </tbody>
+      </table>
+    </section>`
+}
+
+function examForm() {
+  const exam = examById(state.examId)
+  if (!exam) return ''
+  const papers = papersOf(exam.id)
+  const selected = classIdsOf(exam.id)
+  const gradesOn = [...new Set(selected.map(id => classById(id).grade))].sort((a, b) => a - b)
+  const show = gradesOn.includes(state.formGrade) ? state.formGrade : (gradesOn[0] || state.formGrade || 1)
+  const visible = papers.filter(p => classById(p.classId).grade === show).sort((a, b) => a.classId - b.classId || a.subjectId - b.subjectId)
+  const subjects = [...new Set(papers.map(p => p.subjectId))]
+  const query = state.classQuery.trim().toLowerCase()
+  const load = selected.reduce((sum, id) => sum + subjectsOn(id).length, 0)
+  return `
+    <section class="grid gap-4 lg:grid-cols-[300px_1fr]">
+      <aside class="rounded-2xl border border-line bg-white p-3">
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="font-semibold">${esc(exam.name) || 'New exam'}</h2>
+          <button data-act="go-workspace" data-id="${exam.id}" class="text-sm font-semibold text-pine">Enter marks</button>
+        </div>
+        <input data-act="class-query" data-keep="class-query" value="${esc(state.classQuery)}" placeholder="Find a grade or subject" class="mb-2 w-full rounded-lg border border-line px-2 py-2 text-sm" />
+        <div class="max-h-[60vh] space-y-2 overflow-auto">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(grade => {
+            const mine = subjectsForGrade(grade)
+            const hay = `grade ${grade} ${mine.map(s => s.name).join(' ')}`.toLowerCase()
+            if (query && !hay.includes(query)) return ''
+            const on = [0, 1].filter(section => selected.includes(classKey(grade, section))).length
+            return `<article class="rounded-xl border px-2 py-2 ${on ? 'border-pine' : 'border-line'}">
+              <div class="flex items-center justify-between gap-2">
+                <button data-act="show-grade" data-grade="${grade}" class="text-left text-sm font-semibold">Grade ${grade} · ${mine.length} subjects</button>
+                <button data-act="grade-both" data-grade="${grade}" class="text-xs font-semibold text-pine">${on === 2 ? 'Clear' : 'Both'}</button>
+              </div>
+              <p class="text-xs text-stone-500">${esc(mine.map(s => s.name).join(', '))}</p>
+              <p class="text-xs text-stone-400">Both classes add ${mine.length * 2} papers</p>
+              <div class="mt-1 flex gap-3">
+                ${[0, 1].map(section => {
+                  const id = classKey(grade, section)
+                  return `<label class="flex items-center gap-1 text-sm"><input data-act="exam-class" data-id="${id}" type="checkbox" ${selected.includes(id) ? 'checked' : ''} /> ${grade}${section === 0 ? 'A' : 'B'}</label>`
+                }).join('')}
+              </div>
+            </article>`
+          }).join('')}
+        </div>
+      </aside>
+      <div class="grid gap-4">
+        <div class="rounded-2xl border border-line bg-white p-4">
+          <div class="grid gap-3 sm:grid-cols-4">
+            <label class="text-sm font-semibold sm:col-span-2">Name <input data-act="exam-field" data-key="name" value="${esc(exam.name)}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+            <label class="text-sm font-semibold">Start <input data-act="exam-field" data-key="start" type="date" value="${esc(exam.start)}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+            <label class="text-sm font-semibold">End <input data-act="exam-field" data-key="end" type="date" value="${esc(exam.end || '')}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+            <label class="text-sm font-semibold">Default total <input data-act="exam-field" data-key="total" value="${exam.total}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+          </div>
+          <p class="mt-3 text-sm text-stone-600">${selected.length} classes · ${load} papers. Grade 1 is ${subjectsForGrade(1).length} subjects. Grade 12 is ${subjectsForGrade(12).length}. The default total is copied onto a new paper only.</p>
+        </div>
+        <div class="rounded-2xl border border-line bg-white p-4">
+          <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h3 class="font-semibold">${visible.length ? `Grade ${show} papers` : 'Papers'}</h3>
+              <p class="text-sm text-stone-500">${visible.length ? `${visible.length} on this grade · ${papers.length} on the exam` : 'Tick a grade. The paper list grows with its subjects.'}</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="text-xs font-semibold uppercase tracking-wide text-stone-500">Apply date <input data-act="apply-date" type="date" value="${esc(state.applyDate || exam.start)}" class="mt-1 block rounded-lg border border-line px-2 py-1.5 text-sm font-normal normal-case tracking-normal" /></label>
+              <label class="text-xs font-semibold uppercase tracking-wide text-stone-500">Apply total <input data-act="apply-total" value="${esc(state.applyTotal)}" placeholder="${exam.total}" class="mt-1 block w-24 rounded-lg border border-line px-2 py-1.5 text-sm font-normal normal-case tracking-normal" /></label>
+              <button data-act="set-all" class="rounded-full bg-sand px-3 py-1.5 text-sm font-semibold ring-1 ring-line">Apply to every unlocked paper</button>
+            </div>
+          </div>
+          ${subjects.length ? `<div class="mb-3 flex flex-wrap gap-2">${subjects.map(id => `<button data-act="set-subject" data-id="${id}" class="rounded-full bg-sand px-3 py-1 text-sm font-semibold ring-1 ring-line">Apply to ${esc(subjectOf(id).name)}</button>`).join('')}</div>` : ''}
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase tracking-wide text-stone-500"><tr>
+                <th class="px-2 py-2">Class</th><th class="px-2 py-2">Subject</th><th class="px-2 py-2">Date</th><th class="px-2 py-2">Total</th><th class="px-2 py-2">Roster</th><th></th>
+              </tr></thead>
+              <tbody>
+                ${visible.map(paper => {
+                  const rows = paperMarks(paper.id)
+                  const freeze = locked(paper)
+                  return `<tr class="border-t border-line">
+                    <td class="px-2 py-2 font-medium">${esc(className(paper.classId))}</td>
+                    <td class="px-2 py-2">${esc(subjectOf(paper.subjectId).name)}<p class="text-xs text-stone-500">${esc(teacher(paper.classId, paper.subjectId))}</p></td>
+                    <td class="px-2 py-2"><input data-act="paper-date" data-id="${paper.id}" type="date" value="${esc(paper.date)}" ${freeze ? 'disabled' : ''} class="rounded-lg border border-line px-2 py-1 disabled:bg-stone-100" /></td>
+                    <td class="px-2 py-2"><input data-act="paper-total" data-id="${paper.id}" value="${paper.total}" ${freeze ? 'disabled' : ''} class="w-20 rounded-lg border border-line px-2 py-1 disabled:bg-stone-100" /></td>
+                    <td class="px-2 py-2 text-stone-500">${rows.length ? rows.length + ' saved' : paper.date ? 'Opens from enrollments' : 'Needs a date'}</td>
+                    <td class="px-2 py-2 text-right">${freeze ? `<button data-act="unlock" data-id="${paper.id}" class="text-sm font-semibold text-pine">Unlock</button>` : ''}</td>
+                  </tr>`
+                }).join('') || '<tr><td class="px-2 py-6 text-sm text-stone-500" colspan="6">No papers for this grade yet.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>`
+}
+
+function workspace() {
+  const exam = examById(state.examId) || academicExams()[0]
+  const papers = papersOf(exam.id)
+  const classIds = [...new Set(papers.map(p => p.classId))].sort((a, b) => a - b)
+  const grades = [...new Set(classIds.map(id => classById(id).grade))]
+  const mine = papers.filter(p => p.classId === Number(state.classId)).sort((a, b) => a.subjectId - b.subjectId)
+  return `
+    <section class="grid gap-4 lg:grid-cols-[240px_1fr]">
+      <aside class="max-h-[70vh] overflow-auto rounded-2xl border border-line bg-white p-3">
+        <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-stone-500">Exam</label>
+        <select data-act="pick-exam" class="mb-3 w-full rounded-lg border border-line bg-sand px-2 py-2 text-sm">
+          ${academicExams().map(e => `<option value="${e.id}" ${e.id === exam.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}
+        </select>
+        ${grades.map(grade => `<div class="mb-2">
+          <p class="text-xs font-semibold text-stone-500">Grade ${grade} · ${subjectsForGrade(grade).length} subjects</p>
+          ${classIds.filter(id => classById(id).grade === grade).map(id => `<button data-act="pick-class" data-id="${id}" class="mb-1 block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold ${id === Number(state.classId) ? 'bg-pine text-white' : 'hover:bg-sand'}">${esc(className(id))}</button>`).join('')}
+        </div>`).join('') || '<p class="text-sm text-stone-500">This exam has no classes yet.</p>'}
+      </aside>
+      <div class="rounded-2xl border border-line bg-white p-4">
+        <h2 class="text-lg font-semibold">${esc(className(state.classId))}</h2>
+        <p class="mb-3 text-sm text-stone-500">${mine.length} subjects. Choose one. The mark sheet is its own page.</p>
+        <div class="grid gap-2 sm:grid-cols-2">
+          ${mine.map(paper => `<button data-act="open-paper" data-id="${paper.id}" class="flex items-center justify-between rounded-xl border border-line px-3 py-3 text-left hover:border-pine">
+            <span><span class="font-semibold">${esc(subjectOf(paper.subjectId).name)}</span><span class="mt-0.5 block text-xs text-stone-500">${paper.date || 'No date'} · out of ${paper.total} · ${esc(teacher(paper.classId, paper.subjectId))}</span></span>
+            <span class="text-sm font-semibold ${paper.closed ? 'text-emerald-700' : 'text-amber-700'}">${paper.closed ? 'Closed' : 'Open'}</span>
+          </button>`).join('') || '<p class="text-sm text-stone-500">This exam has no papers for that class.</p>'}
+        </div>
+      </div>
+    </section>`
+}
+
+function markPage() {
+  const paper = paperById(state.paperId)
+  if (!paper) return ''
+  if (paper.date) openSheet(paper)
+  const rows = paperMarks(paper.id)
+  const absent = paper.date ? state.students.filter(s => s.seats.some(seat => seat.classId === paper.classId) && !rows.some(r => r.studentId === s.id)) : []
+  return `
+    <section class="rounded-2xl border border-line bg-white">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
+        <div>
+          <button data-act="screen" data-screen="workspace" class="text-sm font-semibold text-pine">Back to ${esc(className(paper.classId))}</button>
+          <h2 class="text-lg font-semibold">${esc(subjectOf(paper.subjectId).name)} · ${esc(examById(paper.examId).name)}</h2>
+          <p class="text-sm text-stone-500">${paper.date || 'Unscheduled'} · out of ${paper.total} · ${esc(teacher(paper.classId, paper.subjectId))} · ${paper.closed ? 'Closed' : 'Open'}</p>
+        </div>
+        ${paper.date ? `<button data-act="toggle-close" data-id="${paper.id}" class="rounded-full px-3 py-1.5 text-sm font-semibold ${paper.closed ? 'bg-sand ring-1 ring-line' : 'bg-pine text-white'}">${paper.closed ? 'Reopen paper' : 'Close paper'}</button>` : ''}
+      </div>
+      ${paper.date ? '' : '<p class="px-4 py-6 text-sm">Set a date on the exam page before this sheet can open.</p>'}
+      <div class="grid gap-3 p-4 md:grid-cols-2">
+        ${rows.map(row => {
+          const student = studentById(row.studentId)
+          return `<article class="rounded-xl border border-line p-3">
+            <div class="flex items-start justify-between gap-3">
+              <div><p class="font-medium">${esc(student.name)}</p><p class="text-sm text-stone-500">${esc(student.no)}</p></div>
+              <span class="rounded-full bg-sand px-2 py-1 text-xs font-semibold">${paperStatus(paper, row)}</span>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <input data-act="mark" data-paper="${paper.id}" data-id="${student.id}" value="${row.score == null ? '' : row.score}" ${paper.closed ? 'disabled' : ''} class="h-10 w-24 rounded-lg border border-line px-2 text-right text-lg tabular-nums disabled:bg-stone-100" />
+              <span class="text-sm text-stone-500">/ ${paper.total}</span>
+            </div>
+            <label class="mt-2 block text-sm">Remark <input data-act="remark" data-paper="${paper.id}" data-id="${student.id}" value="${esc(row.remark)}" ${paper.closed ? 'disabled' : ''} class="mt-1 w-full rounded-lg border border-line px-2 py-2 disabled:bg-stone-100" placeholder="${paper.closed && row.score == null ? 'Excused' : 'Optional'}" /></label>
+          </article>`
+        }).join('')}
+      </div>
+      <p class="border-t border-line px-4 py-3 text-sm text-stone-500">${absent.length ? `Not on this paper, because they were not enrolled on ${paper.date}: ${absent.map(s => esc(s.name)).join(', ')}.` : 'The roster is the saved rows. A later enrolment does not add a name, and reopening does not rebuild the class.'}</p>
+    </section>`
+}
+
+function reports() {
+  const exam = examById(state.reportExam) || academicExams()[0]
+  const classId = Number(state.reportClass)
+  const grades = [...new Set(state.classes.filter(c => c.kind === 'academic').map(c => c.grade))]
+  const scope = (state.reportMode === 'year' ? state.papers.filter(p => p.closed && p.date) : papersOf(exam.id).filter(p => p.date)).filter(p => p.classId === classId)
+  const openLeft = state.reportMode === 'paper' && papersOf(exam.id).some(p => p.classId === classId && p.date && !p.closed)
+  const undated = state.reportMode === 'paper' ? papersOf(exam.id).filter(p => p.classId === classId && !p.date) : []
+  const rows = openLeft ? reportRows(scope).map(r => ({ ...r, rank: 0, letter: null })) : reportRows(scope)
+  const columns = []
+  scope.forEach(paper => {
+    const key = paper.examId + '-' + paper.subjectId
+    if (!columns.some(c => c.key === key)) columns.push({ key, paper, label: `${state.reportMode === 'year' ? examById(paper.examId).name + ' ' : ''}${subjectOf(paper.subjectId).name}` })
+  })
+  return `
+    <section class="rounded-2xl border border-line bg-white">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-3">
+        <div>
+          <h2 class="text-lg font-semibold">Reports</h2>
+          <p class="text-sm text-stone-500">${openLeft ? 'Rank and letters stay hidden while a dated paper in this class is still open.' : 'Rank is the percent of real marks. The same percent shares a place.'} This grade has ${subjectsForGrade(classById(classId).grade).length} subjects.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-act="report-mode" data-mode="paper" class="rounded-full px-3 py-1 text-sm font-semibold ${state.reportMode === 'paper' ? 'bg-pine text-white' : 'bg-sand ring-1 ring-line'}">This exam</button>
+          <button data-act="report-mode" data-mode="year" class="rounded-full px-3 py-1 text-sm font-semibold ${state.reportMode === 'year' ? 'bg-pine text-white' : 'bg-sand ring-1 ring-line'}">Year</button>
+          <select data-act="report-exam" class="rounded-lg border border-line bg-sand px-2 py-1 text-sm" ${state.reportMode === 'year' ? 'disabled' : ''}>
+            ${academicExams().map(e => `<option value="${e.id}" ${e.id === exam.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}
+          </select>
+          <select data-act="report-class" class="rounded-lg border border-line bg-sand px-2 py-1 text-sm">
+            ${grades.map(grade => `<optgroup label="Grade ${grade} · ${subjectsForGrade(grade).length} subjects">${state.classes.filter(c => c.grade === grade).map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-xs uppercase tracking-wide text-stone-500"><tr>
+            <th class="px-3 py-2">Rank</th><th class="px-3 py-2">Student</th>
+            ${columns.map(c => `<th class="px-3 py-2">${esc(c.label)}</th>`).join('')}
+            <th class="px-3 py-2">%</th><th class="px-3 py-2">Letter</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(row => `<tr class="border-t border-line ${row.rank ? '' : 'bg-amber-50'}">
+              <td class="px-3 py-3 tabular-nums">${row.rank || '—'}</td>
+              <td class="px-3 py-3"><p class="font-medium">${esc(row.person.name)}</p><p class="text-xs text-stone-500">${esc(row.person.no)}</p></td>
+              ${columns.map(col => {
+                const hit = row.items.find(item => item.paper.subjectId === col.paper.subjectId && item.paper.examId === col.paper.examId)
+                if (!hit) return '<td class="px-3 py-3 text-stone-400">Not sat</td>'
+                if (hit.mark.score == null && hit.paper.closed) return `<td class="px-3 py-3">Excused${hit.mark.remark ? '<span class="block text-xs text-stone-500">' + esc(hit.mark.remark) + '</span>' : ''}</td>`
+                if (hit.mark.score == null) return '<td class="px-3 py-3">Not written</td>'
+                return `<td class="px-3 py-3 tabular-nums">${hit.mark.score}/${hit.paper.total}</td>`
+              }).join('')}
+              <td class="px-3 py-3 tabular-nums">${row.rank ? row.percent + '%<span class="block text-xs text-stone-500">' + row.got + '/' + row.max + '</span>' : '—'}</td>
+              <td class="px-3 py-3">${row.letter || '—'}</td>
+            </tr>`).join('') || '<tr><td class="px-3 py-6 text-sm text-stone-500" colspan="4">No saved rows for this class.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+      <p class="border-t border-line px-4 py-3 text-sm text-stone-500">A typed 0 counts. An excused blank is left out. No row means the student was not on that paper. Amina and Hodan share a place on the closed midterm. Sara's final is 89.50, a B once those papers are closed. The year reads closed papers only.${undated.length ? ' ' + undated.map(p => subjectOf(p.subjectId).name).join(', ') + ' has no date, so it is not a column.' : ''}</p>
+    </section>`
+}
+
+function quranList() {
+  return `
+    <section class="rounded-2xl border border-line bg-white">
+      <div class="flex items-center justify-between border-b border-line px-4 py-3">
+        <div>
+          <h2 class="text-lg font-semibold">Quran exams</h2>
+          <p class="text-sm text-stone-500">Name, portion, total, and pass mark live on the exam. One date for every halaqa.</p>
+        </div>
+        <button data-act="new-quran" class="rounded-full bg-pine px-3 py-1.5 text-sm font-semibold text-white">New exam</button>
+      </div>
+      <table class="w-full text-left text-sm">
+        <thead class="text-xs uppercase tracking-wide text-stone-500"><tr>
+          <th class="px-4 py-2">Name</th><th class="px-4 py-2">Date</th><th class="px-4 py-2">Portion</th><th class="px-4 py-2">Pass</th><th class="px-4 py-2">Halaqas</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${quranExams().map(e => `<tr class="border-t border-line">
+            <td class="px-4 py-3 font-medium">${esc(e.name)}</td>
+            <td class="px-4 py-3">${e.date}</td>
+            <td class="px-4 py-3">${esc(e.from)} – ${esc(e.to)}</td>
+            <td class="px-4 py-3 tabular-nums">${e.pass}/${e.total}</td>
+            <td class="px-4 py-3">${e.classIds.map(className).join(' · ') || '—'}</td>
+            <td class="px-4 py-3 text-right"><button data-act="edit-quran" data-id="${e.id}" class="rounded-full bg-sand px-3 py-1 text-sm font-semibold ring-1 ring-line">Open</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </section>`
+}
+function quranForm() {
+  const exam = examById(state.examId)
+  if (!exam) return ''
+  const halaqas = state.classes.filter(c => c.kind === 'quran')
+  return `
+    <section class="mx-auto max-w-xl rounded-2xl border border-line bg-white p-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">${esc(exam.name)}</h2>
+        <button data-act="new-sitting-for" data-id="${exam.id}" class="rounded-full bg-pine px-3 py-1.5 text-sm font-semibold text-white">New sitting</button>
+      </div>
+      <div class="mt-3 grid gap-3">
+        <label class="text-sm font-semibold">Name <input data-act="quran-field" data-key="name" value="${esc(exam.name)}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="text-sm font-semibold">From <input data-act="quran-field" data-key="from" value="${esc(exam.from)}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+          <label class="text-sm font-semibold">To <input data-act="quran-field" data-key="to" value="${esc(exam.to)}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <label class="text-sm font-semibold">Date <input data-act="quran-field" data-key="date" type="date" value="${esc(exam.date)}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+          <label class="text-sm font-semibold">Total <input data-act="quran-field" data-key="total" value="${exam.total}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+          <label class="text-sm font-semibold">Pass <input data-act="quran-field" data-key="pass" value="${exam.pass}" class="mt-1 w-full rounded-lg border border-line px-2 py-2 font-normal" /></label>
+        </div>
+        <label class="flex items-center gap-2 text-sm font-semibold"><input data-act="quran-open" type="checkbox" ${exam.open ? 'checked' : ''} /> Open</label>
+        <fieldset>
+          <legend class="text-sm font-semibold">Halaqas</legend>
+          ${halaqas.map(c => `<label class="mt-1 flex items-center gap-2 text-sm font-normal"><input data-act="quran-class" data-id="${c.id}" type="checkbox" ${exam.classIds.includes(c.id) ? 'checked' : ''} /> ${esc(c.name)}</label>`).join('')}
+        </fieldset>
+      </div>
+    </section>`
+}
+
+function sittingsScreen() {
+  const filter = state.sittingFilter
+  const q = filter.q.trim().toLowerCase()
+  const rows = state.sittings.filter(sitting => {
+    const student = studentById(sitting.studentId)
+    const exam = examById(sitting.examId)
+    if (q && !`${student?.name || ''} ${exam?.name || ''}`.toLowerCase().includes(q)) return false
+    if (filter.classId && !student?.seats.some(seat => seat.classId === Number(filter.classId))) return false
+    if (filter.examId && sitting.examId !== Number(filter.examId)) return false
+    return true
+  }).map(sitting => ({ sitting, score: scoreSitting(sitting), student: studentById(sitting.studentId) }))
+  return `
+    <section class="rounded-2xl border border-line bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+        <div>
+          <h2 class="text-lg font-semibold">Quran sittings</h2>
+          <p class="text-sm text-stone-500">Every sitting starts from an exam. There is no template to pick instead.</p>
+        </div>
+        <button data-act="new-sitting" class="rounded-full bg-pine px-3 py-1.5 text-sm font-semibold text-white">New sitting</button>
+      </div>
+      <div class="flex flex-wrap gap-2 px-4 py-3">
+        <input data-act="sit-q" data-keep="sit-q" value="${esc(filter.q)}" placeholder="Search student or exam" class="rounded-lg border border-line px-2 py-2 text-sm" />
+        <select data-act="sit-class" class="rounded-lg border border-line bg-sand px-2 py-2 text-sm">
+          <option value="">All halaqas</option>
+          ${state.classes.filter(c => c.kind === 'quran').map(c => `<option value="${c.id}" ${String(filter.classId) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+        </select>
+        <select data-act="sit-exam" class="rounded-lg border border-line bg-sand px-2 py-2 text-sm">
+          <option value="">All exams</option>
+          ${quranExams().map(e => `<option value="${e.id}" ${String(filter.examId) === String(e.id) ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}
+        </select>
+      </div>
+      <table class="w-full text-left text-sm">
+        <thead class="text-xs uppercase tracking-wide text-stone-500"><tr>
+          <th class="px-4 py-2">Student</th><th class="px-4 py-2">Exam</th><th class="px-4 py-2">Date</th><th class="px-4 py-2">Marks</th><th class="px-4 py-2">Quality</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${rows.map(({ sitting, score, student }) => `<tr class="border-t border-line">
+            <td class="px-4 py-3"><button data-act="open-sitting" data-id="${sitting.id}" class="font-medium">${esc(student.name)}</button><p class="text-xs text-stone-500">${esc(student.no)}</p></td>
+            <td class="px-4 py-3">${esc(examById(sitting.examId)?.name || '')}</td>
+            <td class="px-4 py-3">${esc(examById(sitting.examId)?.date || '')}</td>
+            <td class="px-4 py-3 tabular-nums">${score.got}/${score.total}</td>
+            <td class="px-4 py-3">${esc(score.letter)} · ${score.passed ? 'Passed' : 'Not passed'}</td>
+            <td class="px-4 py-3 text-right"><button data-act="slip" data-id="${sitting.id}" class="text-sm font-semibold text-pine">Slip</button></td>
+          </tr>`).join('') || '<tr><td class="px-4 py-6 text-sm text-stone-500" colspan="6">No sittings.</td></tr>'}
+        </tbody>
+      </table>
+    </section>`
+}
+function sittingScreen() {
+  const draft = state.editing
+  if (!draft) return ''
+  const exam = draft.examId ? examById(draft.examId) : null
+  const students = state.students.filter(student => student.seats.some(seat => {
+    const row = classById(seat.classId)
+    return row?.kind === 'quran' && (!exam || exam.classIds.includes(seat.classId))
+  }))
+  const score = exam ? scoreSitting(draft) : { got: 0, total: 0, pass: 0, passed: false, letter: '—' }
+  return `
+    <section class="grid gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button data-act="screen" data-screen="sittings" class="text-sm font-semibold text-pine">Back to sittings</button>
+        <div class="flex gap-2">
+          ${draft.id ? `<button data-act="delete-sitting" class="rounded-full px-3 py-1.5 text-sm font-semibold text-rose-700 ring-1 ring-rose-200">Delete</button>` : ''}
+          <button data-act="save-sitting" class="rounded-full bg-pine px-4 py-1.5 text-sm font-semibold text-white">Save sitting</button>
+        </div>
+      </div>
+      <div class="grid gap-4 lg:grid-cols-[320px_1fr]">
+        <aside class="rounded-2xl border border-line bg-white p-4">
+          <h2 class="text-lg font-semibold">${draft.id ? 'Sitting' : 'New sitting'}</h2>
+          <p class="mt-1 text-sm text-stone-500">The exam is required. Leaving it empty is not a choice.</p>
+          <label class="mt-3 block text-sm font-semibold">Exam
+            <select data-act="sit-event" class="mt-1 w-full rounded-lg border border-line bg-sand px-2 py-2 font-normal">
+              <option value="">Choose</option>
+              ${quranExams().map(e => `<option value="${e.id}" ${String(draft.examId) === String(e.id) ? 'selected' : ''}>${esc(e.name)} · ${e.date}</option>`).join('')}
+            </select>
+          </label>
+          <p class="mt-2 text-sm text-stone-500">${exam ? `${exam.date} · ${esc(exam.from)} – ${esc(exam.to)} · pass ${exam.pass}` : 'Pick the exam to set the date, the portion, and the pass mark.'}</p>
+          <label class="mt-3 block text-sm font-semibold">Student
+            <select data-act="sit-student" class="mt-1 w-full rounded-lg border border-line bg-sand px-2 py-2 font-normal" ${draft.id ? 'disabled' : ''}>
+              <option value="">Choose</option>
+              ${students.map(s => `<option value="${s.id}" ${String(draft.studentId) === String(s.id) ? 'selected' : ''}>${esc(s.name)} · ${esc(s.no)}</option>`).join('')}
+            </select>
+          </label>
+          <label class="mt-3 block text-sm font-semibold">Quality
+            <select data-act="sit-grade" class="mt-1 w-full rounded-lg border border-line bg-sand px-2 py-2 font-normal">
+              <option value="">Auto</option>
+              ${QUALITY.map(band => `<option value="${esc(band.name)}" ${draft.gradeName === band.name ? 'selected' : ''}>${esc(band.name)}</option>`).join('')}
+            </select>
+          </label>
+          <div class="mt-3">
+            <p class="text-sm font-semibold">Examiners</p>
+            ${draft.examiners.map((name, index) => `<div class="mt-1 flex gap-2"><input data-act="examiner" data-keep="examiner-${index}" data-index="${index}" value="${esc(name)}" class="w-full rounded-lg border border-line px-2 py-2 text-sm" /><button data-act="drop-examiner" data-index="${index}" class="text-sm text-stone-500">Remove</button></div>`).join('')}
+            <button data-act="add-examiner" class="mt-2 text-sm font-semibold text-pine">Add examiner</button>
+          </div>
+          <label class="mt-3 block text-sm font-semibold">Notes <textarea data-act="sit-notes" data-keep="sit-notes" class="mt-1 h-20 w-full rounded-lg border border-line px-2 py-2 font-normal">${esc(draft.notes)}</textarea></label>
+          <p class="mt-4 text-3xl font-semibold tabular-nums">${score.got}<span class="text-base text-stone-500">/${score.total}</span></p>
+          <p class="text-sm font-semibold ${score.passed ? 'text-emerald-700' : 'text-rose-700'}">${score.passed ? 'Passed' : 'Not passed'} · ${esc(score.letter)}</p>
+        </aside>
+        <div class="rounded-2xl border border-line bg-white p-4">
+          <div class="mb-3 flex items-center justify-between"><h3 class="font-semibold">Questions</h3><button data-act="add-question" class="rounded-full bg-sand px-3 py-1 text-sm font-semibold ring-1 ring-line">Add question</button></div>
+          <div class="grid gap-3">
+            ${draft.questions.map((question, index) => `<article class="rounded-xl border border-line p-3">
+              <div class="flex items-center justify-between"><p class="font-semibold">Question ${index + 1}</p><div class="flex items-center gap-3"><p class="text-sm tabular-nums">${questionGot(question)}/${question.total}</p>${draft.questions.length > 1 ? `<button data-act="drop-question" data-index="${index}" class="text-sm text-stone-500">Delete</button>` : ''}</div></div>
+              <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                <label class="text-sm">From <input data-act="q-from" data-keep="q-from-${index}" data-index="${index}" value="${esc(question.from)}" placeholder="78:1" class="mt-1 w-full rounded-lg border border-line px-2 py-2" /></label>
+                <label class="text-sm">To <input data-act="q-to" data-keep="q-to-${index}" data-index="${index}" value="${esc(question.to)}" placeholder="78:20" class="mt-1 w-full rounded-lg border border-line px-2 py-2" /></label>
+              </div>
+              <div class="mt-3 grid gap-2">
+                ${CRITERIA.map(criterion => `<div class="flex items-center justify-between rounded-lg bg-sand px-3 py-2 text-sm"><span>${esc(criterion.name)} <span class="text-stone-500">step ${criterion.step}</span></span><span class="flex items-center gap-2"><button data-act="nudge" data-index="${index}" data-id="${criterion.id}" data-dir="-1" class="h-7 w-7 rounded-full bg-white ring-1 ring-line">−</button><span class="w-8 text-center tabular-nums">${question.deductions[criterion.id] || 0}</span><button data-act="nudge" data-index="${index}" data-id="${criterion.id}" data-dir="1" class="h-7 w-7 rounded-full bg-white ring-1 ring-line">+</button></span></div>`).join('')}
+              </div>
+            </article>`).join('')}
+          </div>
+        </div>
+      </div>
+    </section>`
+}
+function slipModal() {
+  if (!state.slipId) return ''
+  const sitting = state.sittings.find(row => row.id === state.slipId)
+  if (!sitting) return ''
+  const student = studentById(sitting.studentId)
+  const exam = examById(sitting.examId)
+  const score = scoreSitting(sitting)
+  return `<div class="fixed inset-0 z-20 grid place-items-center bg-pine/40 p-4"><div class="w-full max-w-md rounded-2xl bg-white p-4 shadow-xl">
+    <div class="mb-3 flex items-center justify-between"><h3 class="text-lg font-semibold">Sitting slip</h3><button data-act="close" class="text-sm text-stone-500">Close</button></div>
+    <p class="font-semibold">${esc(student.name)}</p>
+    <p class="text-sm text-stone-500">${esc(student.no)} · ${esc(exam?.name || '')} · ${esc(exam?.date || '')}</p>
+    <p class="mt-3 text-3xl font-semibold tabular-nums">${score.got}<span class="text-base text-stone-500">/${score.total}</span></p>
+    <p class="text-sm">${esc(score.letter)} · ${score.passed ? 'Passed' : 'Not passed'}</p>
+  </div></div>`
+}
+
+document.getElementById('app').addEventListener('click', (event) => {
+  const node = event.target.closest('[data-act]') || event.target.closest('label')?.querySelector('[data-act]')
+  if (!node) return
+  if ((node.tagName === 'INPUT' && node.type !== 'checkbox') || node.tagName === 'SELECT' || node.tagName === 'TEXTAREA') return
+  const act = node.dataset.act
+  if (act === 'reset') { state = seed(); render() }
+  if (act === 'screen') { state.screen = node.dataset.screen; state.notice = ''; state.slipId = null; render() }
+  if (act === 'close') { state.slipId = null; render() }
+  if (act === 'new-exam') {
+    const exam = { id: Math.max(0, ...state.exams.map(e => e.id)) + 1, type: 'academic', name: 'Monthly', start: '2026-12-01', end: '', total: 100 }
+    state.exams.push(exam)
+    state.examId = exam.id
+    state.formGrade = 1
+    state.classQuery = ''
+    state.screen = 'form'
+    state.notice = ''
+    render()
+  }
+  if (act === 'edit-exam') { state.examId = Number(node.dataset.id); state.formGrade = 5; state.screen = 'form'; state.notice = ''; render() }
+  if (act === 'show-grade') { state.formGrade = Number(node.dataset.grade); render() }
+  if (act === 'exam-class') {
+    const exam = examById(state.examId)
+    const id = Number(node.dataset.id)
+    const has = papersOf(exam.id).some(p => p.classId === id)
+    if (has) {
+      const kept = removeClassPapers(exam, id)
+      state.notice = kept ? `${className(id)} stays because a paper already has saved rows.` : ''
+    } else addClassPapers(exam, id)
+    state.formGrade = classById(id).grade
+    render()
+  }
+  if (act === 'grade-both') {
+    const exam = examById(state.examId)
+    const grade = Number(node.dataset.grade)
+    const ids = [classKey(grade, 0), classKey(grade, 1)]
+    const allOn = ids.every(id => papersOf(exam.id).some(p => p.classId === id))
+    ids.forEach(id => { if (allOn) removeClassPapers(exam, id); else addClassPapers(exam, id) })
+    state.formGrade = grade
+    render()
+  }
+  if (act === 'go-workspace') {
+    state.examId = Number(node.dataset.id)
+    const first = papersOf(state.examId)[0]
+    state.classId = first ? first.classId : 9
+    state.screen = 'workspace'
+    render()
+  }
+  if (act === 'pick-class') { state.classId = Number(node.dataset.id); render() }
+  if (act === 'open-paper') { state.paperId = Number(node.dataset.id); state.screen = 'mark'; state.notice = ''; render() }
+  if (act === 'toggle-close') { const paper = paperById(node.dataset.id); paper.closed = !paper.closed; render() }
+  if (act === 'unlock') { paperById(node.dataset.id).unlocked = true; state.notice = 'Date and total can change. The scores already typed stay as they are.'; render() }
+  if (act === 'set-all' || act === 'set-subject') {
+    const exam = examById(state.examId)
+    const date = state.applyDate || exam.start
+    const total = state.applyTotal === '' ? null : Number(state.applyTotal)
+    applyPapers(exam.id, act === 'set-all' ? () => true : p => p.subjectId === Number(node.dataset.id), date, total)
+  }
+  if (act === 'report-mode') { state.reportMode = node.dataset.mode; render() }
+  if (act === 'new-quran') {
+    const exam = { id: Math.max(0, ...state.exams.map(e => e.id)) + 1, type: 'quran', name: 'New portion', date: '2026-12-01', total: 100, pass: 40, from: '', to: '', open: true, classIds: [25] }
+    state.exams.push(exam)
+    state.examId = exam.id
+    state.screen = 'quran-form'
+    render()
+  }
+  if (act === 'edit-quran') { state.examId = Number(node.dataset.id); state.screen = 'quran-form'; render() }
+  if (act === 'quran-open') { examById(state.examId).open = node.checked; render() }
+  if (act === 'quran-class') {
+    const exam = examById(state.examId)
+    const id = Number(node.dataset.id)
+    exam.classIds = exam.classIds.includes(id) ? exam.classIds.filter(x => x !== id) : exam.classIds.concat(id)
+    render()
+  }
+  if (act === 'new-sitting' || act === 'new-sitting-for') {
+    const exam = act === 'new-sitting-for' ? examById(node.dataset.id) : quranExams()[0]
+    state.editing = { id: 0, studentId: '', examId: exam ? exam.id : '', examiners: [''], notes: '', gradeName: '', questions: [blankQuestion(exam?.total || 100)] }
+    state.screen = 'sitting'
+    state.notice = ''
+    render()
+  }
+  if (act === 'open-sitting') {
+    const sitting = state.sittings.find(row => row.id === Number(node.dataset.id))
+    state.editing = JSON.parse(JSON.stringify(sitting))
+    state.screen = 'sitting'
+    render()
+  }
+  if (act === 'save-sitting') saveSitting(state.editing)
+  if (act === 'delete-sitting') {
+    state.sittings = state.sittings.filter(row => row.id !== state.editing.id)
+    state.editing = null
+    state.screen = 'sittings'
+    state.notice = 'Sitting deleted.'
+    render()
+  }
+  if (act === 'slip') { state.slipId = Number(node.dataset.id); render() }
+  if (act === 'add-examiner') { state.editing.examiners.push(''); render() }
+  if (act === 'drop-examiner') { state.editing.examiners.splice(Number(node.dataset.index), 1); render() }
+  if (act === 'add-question') {
+    const exam = examById(state.editing.examId)
+    state.editing.questions.push(blankQuestion(exam?.total || 100))
+    render()
+  }
+  if (act === 'drop-question') {
+    state.editing.questions.splice(Number(node.dataset.index), 1)
+    render()
+  }
+  if (act === 'nudge') { nudge(state.editing.questions[Number(node.dataset.index)], node.dataset.id, Number(node.dataset.dir)); render() }
+})
+document.getElementById('app').addEventListener('change', (event) => {
+  const node = event.target
+  const act = node.dataset.act
+  if (!act) return
+  if (act === 'pick-exam') {
+    state.examId = Number(node.value)
+    const first = papersOf(state.examId)[0]
+    if (first) state.classId = first.classId
+    render()
+  }
+  if (act === 'exam-field') {
+    const exam = examById(state.examId)
+    exam[node.dataset.key] = node.dataset.key === 'total' ? Number(node.value) || exam.total : node.value
+    if (exam.end && exam.start && exam.end < exam.start) { state.notice = 'End date cannot be before the start date.'; render() }
+  }
+  if (act === 'paper-date' || act === 'paper-total') {
+    const paper = paperById(node.dataset.id)
+    if (locked(paper)) { state.notice = 'This roster is saved. Unlock the paper before changing the date or the total.'; render(); return }
+    if (act === 'paper-date') {
+      paper.date = node.value
+      state.notice = paperMarks(paper.id).length ? 'The saved names stay. Changing the date does not rebuild the class.' : ''
+      if (state.notice) render()
+    } else {
+      const total = Number(node.value)
+      if (!(total > 0)) return
+      if (paperMarks(paper.id).some(m => m.score != null && m.score > total)) { state.notice = 'A typed mark is already above that total.'; render(); return }
+      paper.total = total
+    }
+  }
+  if (act === 'mark') setMark(paperById(node.dataset.paper), Number(node.dataset.id), node.value)
+  if (act === 'remark') {
+    const row = state.marks.find(m => m.paperId === Number(node.dataset.paper) && m.studentId === Number(node.dataset.id))
+    if (row) row.remark = node.value
+  }
+  if (act === 'report-exam') { state.reportExam = Number(node.value); render() }
+  if (act === 'report-class') { state.reportClass = Number(node.value); render() }
+  if (act === 'apply-date') state.applyDate = node.value
+  if (act === 'apply-total') state.applyTotal = node.value
+  if (act === 'quran-field') {
+    const exam = examById(state.examId)
+    exam[node.dataset.key] = node.dataset.key === 'total' || node.dataset.key === 'pass' ? Number(node.value) || 0 : node.value
+  }
+  if (act === 'sit-class') { state.sittingFilter.classId = node.value; render() }
+  if (act === 'sit-exam') { state.sittingFilter.examId = node.value; render() }
+  if (act === 'sit-event') {
+    state.editing.examId = node.value
+    const exam = examById(node.value)
+    if (exam) state.editing.questions.forEach(question => { question.total = exam.total })
+    render()
+  }
+  if (act === 'sit-student') { state.editing.studentId = node.value; render() }
+  if (act === 'sit-grade') { state.editing.gradeName = node.value; render() }
+})
+document.getElementById('app').addEventListener('input', (event) => {
+  const node = event.target.closest('[data-act]')
+  if (!node) return
+  const act = node.dataset.act
+  if (act === 'class-query') { state.classQuery = node.value; render() }
+  if (act === 'sit-q') { state.sittingFilter.q = node.value; render() }
+  if (act === 'examiner') state.editing.examiners[Number(node.dataset.index)] = node.value
+  if (act === 'sit-notes') state.editing.notes = node.value
+  if (act === 'q-from') state.editing.questions[Number(node.dataset.index)].from = node.value
+  if (act === 'q-to') state.editing.questions[Number(node.dataset.index)].to = node.value
+})
+render()
+</script>
+</body>
+</html>
